@@ -1,0 +1,3 @@
+- insert:
+    - id: mcp-hub
+      name: '@local/mcp-hub'

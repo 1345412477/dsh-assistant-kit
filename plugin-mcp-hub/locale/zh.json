@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MCP 管理",
+    "description": "在设置里统一管理已接入的 MCP 服务器：查看连接状态，自由启用或停用。",
+    "detail": "docs/DETAIL.md"
+  }
+}
