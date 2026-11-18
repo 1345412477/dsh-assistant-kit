@@ -177,8 +177,29 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - **网络依赖**：GitHub API（api.github.com / api.githubcopilot.com）在该网络环境间歇性可达；服务器进程注入 `HTTPS_PROXY/HTTP_PROXY=http://127.0.0.1:7897`（clash 混合端口）走代理。代理节点到 GitHub 的路由本身也会间歇中断——工具调用报 TLS handshake timeout / 000 时，先 curl 走代理重试，仍不通则提示用户在 clash 里切换节点，恢复后无需改配置直接可用
 - 工具 46 个（default toolset）：get_me、repos（读写）、issues、pull_requests（创建/合并/评审）、get_file_contents、push_files、list_commits、code search 等
 - ✅ **已全通**（2026-11-17）：PAT 验证通过，get_me 实测返回用户身份。账号：login `1345412477`（Magicer丶，user_id 149931268，公开仓库 11 个）。注意 GitHub 网络间歇性可达——调用失败先按下方网络依赖排查，网络恢复后无需改配置
+- ✅ **权限已升级全量 + 全工具集**（2026-11-18）：PAT 改为 All repositories + 全部仓库权限读写 + Account 读；服务器加 `--toolsets all`（Actions/Projects/代码安全/Dependabot/通知等全部工具集已挂载）。实测：Actions 列工作流 ✓、仓库搜索含私有 ✓
+- ⚠️ **通知接口（list_notifications）对细粒度 Token 恒为 403**——GitHub 已知限制：通知 API 只支持经典 Token。需要通知功能时：另建 Classic Token（勾 notifications + repo scope）发给我加为备用连接，或忽略此限制
+- 仓库级 403 带有「disabled for this repository」字样 = 权限正常、该仓库未开启对应功能（如 Dependabot alerts），不是 Token 问题
 - Token 失效表现：401/Invalid token → 让用户重新生成 PAT 并更新凭证 ref `GITHUB_TOKEN`
 - 升级方式：从 github.com/github/github-mcp-server/releases 下载新版替换 ~/.dsh/bin/github-mcp-server（走代理下载，大文件用 curl -C - --retry 断点续传）
+
+## 12. 换机迁移（✅ 已完成，2026-11-18）
+
+- 迁移方案：私有仓库 `dsh-assistant-kit`（github.com/1345412477/dsh-assistant-kit，Private）+ 新机为 **Windows**
+- 套件已推送：手册/技能/脚本/MCP管理面板插件源码/INSTALL-WINDOWS.md/INSTALL-MAC.md/config 模板/launchd plist（20 文件，main 分支）
+- **新机部署**：登录 GitHub → 打开仓库 → Code → Download ZIP（或 git clone）→ 按 `INSTALL-WINDOWS.md` 逐步执行（含凭证重新授权：setup-credentials.py + feishu-bootstrap-oauth.py）
+- **经验同步机制**：以后任何一台机器的会话学到新经验/改了配置，把变更 commit 到这个仓库；另一台机器 git pull 即同步。**手册是唯一权威来源，改动必回写**
+- Windows 差异已备好：setup-windows-task.ps1（每小时定时刷新）、github-mcp-server_Windows_x86_64、脚本跨平台兼容、代理端口注释
+- 仓库地址含 Token 的 remote 已从本地 .git/config 移除（安全）
+
+## 13. Codex CLI（2026-11-18 修复记录）
+
+本机有两套 Codex CLI：Homebrew/npm 全局（属用户 justinblue，/opt/homebrew/bin/codex）与 ChatGPT 桌面应用内置版（/Applications/ChatGPT.app/.../codex，版本更新）。两者共用 ~/.codex/config.toml。
+
+- **教训 1**：DSH 的 subagent_codex 按 PATH 解析 `codex`，PATH 里解析到哪个版本就用哪个——版本过旧会报 product-error（turn 阶段失败，无详细原因）
+- **教训 2**：ChatGPT 桌面应用会把 `model = "gpt-6.2-sol"`、`model_reasoning_effort = "ultra"` 写进 config.toml——旧版 CLI（≤0.137）不认识这些值：ultra 报 config 加载错误；gpt-6.2-sol 被服务端以 model_not_found 拒绝；且旧版连模型列表响应都解析不了（unknown variant `max`，非致命）
+- **修复**：npm 全局目录属 justinblue 不可写 → 改用用户前缀安装 0.169.1（`npm install -g --prefix ~/.npm-global @openai/codex@0.169.1`）→ 替换 PATH 符号链接 `/opt/homebrew/bin/codex → ~/.npm-global/bin/codex`（terrytang 在 admin 组，可操作）→ config 里 model 行注释掉（CLI 走账号默认模型），reasoning effort 用 xhigh
+- **现状**：codex 0.169.1 全链路可用（DSH 委派实测 ✓）。注意：ChatGPT 桌面应用以后可能把 model 行改回它自己的选择——若 CLI 再报 model_not_found，检查 config.toml 的 model 行是否被应用改写，注释掉即可
 
 ## 11. DSH 插件开发经验（mcp-hub 实战，2026-11-17/18）
 
