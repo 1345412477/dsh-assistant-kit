@@ -200,6 +200,7 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - **教训 2**：ChatGPT 桌面应用会把 `model = "gpt-6.2-sol"`、`model_reasoning_effort = "ultra"` 写进 config.toml——旧版 CLI（≤0.137）不认识这些值：ultra 报 config 加载错误；gpt-6.2-sol 被服务端以 model_not_found 拒绝；且旧版连模型列表响应都解析不了（unknown variant `max`，非致命）
 - **修复**：npm 全局目录属 justinblue 不可写 → 改用用户前缀安装 0.169.1（`npm install -g --prefix ~/.npm-global @openai/codex@0.169.1`）→ 替换 PATH 符号链接 `/opt/homebrew/bin/codex → ~/.npm-global/bin/codex`（terrytang 在 admin 组，可操作）→ config 里 model 行注释掉（CLI 走账号默认模型），reasoning effort 用 xhigh
 - **现状**：codex 0.169.1 全链路可用（DSH 委派实测 ✓）。注意：ChatGPT 桌面应用以后可能把 model 行改回它自己的选择——若 CLI 再报 model_not_found，检查 config.toml 的 model 行是否被应用改写，注释掉即可
+- **账号可用模型目录**（chatgpt.com/backend-api/codex/models?client_version=<版本>，Bearer 用 auth.json 的 tokens.access_token，Header 带 ChatGPT-Account-Id；2026-11-18 查询）：gpt-6.2-sol（默认主力）、gpt-6.2-astra（最强复杂编码）、gpt-6.1-terra（视觉/高效）、gpt-reserve（轻量代理编码）、gpt-6.1-sol、gpt-6-astra、gpt-6-sol、gpt-6-luna、gpt-5.6-sol/terra/luna（legacy）、codex-auto-review。推理档：low/medium/high/xhigh/max/ultra（部分模型到 max 为止）。⚠️ gpt-5.1-codex-max 已不在目录中（ChatGPT 账号通道报 model_not_found）
 
 ## 11. DSH 插件开发经验（mcp-hub 实战，2026-11-17/18）
 
