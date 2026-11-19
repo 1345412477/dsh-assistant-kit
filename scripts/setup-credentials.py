@@ -9,6 +9,7 @@ REFS = [
     ('FEISHU_APP_SECRET', '飞书应用 App Secret'),
     ('TENCENT_DOCS_TOKEN', '腾讯文档个人 Token（docs.qq.com/open/auth/mcp.html 获取）'),
     ('GITHUB_TOKEN', 'GitHub PAT（github_pat_ 或 ghp_ 开头）'),
+    ('ZAI_CODING_CN_API_KEY', 'Z.ai 编程 API Key（可选，回车跳过）'),
 ]
 
 def main():

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Task chime",
+    "description": "Plays a system notification sound and/or shows a desktop notification whenever an agent finishes a task and turns idle. Configure everything on the plugin's page in Plugins: enable reminders, choose between chime, desktop notification, or both, pick the system sound, and set the volume — changes apply in place without a restart. Simultaneous finishes (for example a subagent burst) collapse into one reminder. Advanced pacing stays in cordis.patch.yml on entry id task-chime: coalesceMs, minGapMs, and the notification title/message. Turning the plugin off stops all reminders; it never touches task execution."
+  }
+}

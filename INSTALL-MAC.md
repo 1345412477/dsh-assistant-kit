@@ -63,7 +63,7 @@ python3 dsh-assistant-kit/scripts/feishu-bootstrap-oauth.py
 ## 第 5 步：安装 MCP 管理面板插件
 
 ```bash
-cd dsh-assistant-kit/plugin-mcp-hub
+cd dsh-assistant-kit/plugin-mcp-hub 与 plugin-task-chime（两个本地插件，同样方式安装）
 # 方式一：DSH 插件页 → Add plugin → 选择本目录
 # 方式二：命令行
 dsh plugin --profile desktop add "$(pwd)"
