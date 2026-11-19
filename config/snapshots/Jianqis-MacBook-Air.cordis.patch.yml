@@ -1,0 +1,92 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: zai-coding-cn
+    model: glm-5.3
+    reasoningEffort: max
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    purpose: both
+    process: standard
+    completion: skipped
+    usage: compact
+    developerTools: false
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: detailed
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: false
+- id: locale
+  name: "@deepseek-ai/dsh-client-locale"
+  config:
+    preference: zh
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      zai-coding-cn:
+        apiKeyEnv: ZAI_CODING_CN_API_KEY
+- id: mcp-manager
+  name: "@deepseek-ai/dsh-mcp-manager"
+  config:
+    servers:
+      feishu:
+        transport: stdio
+        startupTimeoutMs: 90000
+        command: npx
+        args:
+          [
+            "-y",
+            "@larksuiteoapi/lark-mcp",
+            "mcp",
+            "--token-mode",
+            "user_access_token",
+            "-t",
+            "preset.default,drive.v1.file.list,docx.v1.documentBlock.list,doc\
+              x.v1.documentBlock.get,docx.v1.documentBlock.patch,docx.v1.docume\
+              ntBlock.batchUpdate,docx.v1.documentBlockChildren.create,docx.v1.\
+              documentBlockChildren.batchDelete,docx.v1.documentBlockDescendant\
+              .create,docx.v1.document.convert,drive.v1.file.createFolder,drive\
+              .v1.file.move,drive.v1.file.delete,drive.v1.file.copy,drive.v1.me\
+              dia.uploadPrepare,drive.v1.media.uploadFinish,drive.v1.media.batc\
+              hGetTmpDownloadUrl,drive.v1.exportTask.create,drive.v1.exportTask\
+              .get,drive.v1.permissionMember.list,drive.v1.permissionMember.del\
+              ete,drive.v1.permissionPublic.get,drive.v1.permissionPublic.patch\
+              ,bitable.v1.appTableRecord.get,bitable.v1.appTableRecord.list,bit\
+              able.v1.appTableRecord.batchCreate,bitable.v1.appTableRecord.batc\
+              hUpdate,bitable.v1.appTableRecord.batchDelete,bitable.v1.appTable\
+              Record.delete,bitable.v1.appTableField.create,bitable.v1.appTable\
+              Field.update,bitable.v1.appTableField.delete,bitable.v1.appTableV\
+              iew.list,bitable.v1.appTable.patch,bitable.v1.appTable.batchDelet\
+              e,wiki.v2.space.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.l\
+              ist,wiki.v2.spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNo\
+              de.moveDocsToWiki,im.v1.message.create,contact.v3.user.batchGetId"
+          ]
+        env:
+          APP_ID: "${credential:FEISHU_APP_ID}"
+          APP_SECRET: "${credential:FEISHU_APP_SECRET}"
+          USER_ACCESS_TOKEN: "${credential:FEISHU_USER_ACCESS_TOKEN}"
+      tencent-docs:
+        transport: streamable-http
+        url: "https://docs.qq.com/openapi/mcp"
+        headers:
+          Authorization: "${credential:TENCENT_DOCS_TOKEN}"
+      github:
+        transport: stdio
+        startupTimeoutMs: 60000
+        command: "/Users/terrytang/.dsh/bin/github-mcp-server"
+        args: [ "stdio", "--toolsets", "all" ]
+        env:
+          GITHUB_PERSONAL_ACCESS_TOKEN: "${credential:GITHUB_TOKEN}"
+          HTTPS_PROXY: "http://127.0.0.1:7897"
+          HTTP_PROXY: "http://127.0.0.1:7897"

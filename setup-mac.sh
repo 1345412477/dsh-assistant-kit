@@ -25,13 +25,20 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.terrytang.feishu-tok
   launchctl load ~/Library/LaunchAgents/com.terrytang.feishu-token-refresh.plist
 echo "launchd 已注册"
 
-echo "== 5. MCP 接入配置（手动合并）=="
+echo "== 6. 注册双向自动同步（每 2 小时拉取+推送）=="
+cp "$KIT_DIR/sync/dsh-kit-sync.sh" "$DSH_HOME/scripts/" && chmod +x "$DSH_HOME/scripts/dsh-kit-sync.sh"
+sed "s|/Users/terrytang|$HOME|g" "$KIT_DIR/sync/com.terrytang.dsh-kit-sync.plist" > ~/Library/LaunchAgents/com.terrytang.dsh-kit-sync.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.terrytang.dsh-kit-sync.plist 2>/dev/null || \
+  launchctl load ~/Library/LaunchAgents/com.terrytang.dsh-kit-sync.plist
+echo "同步任务已注册（日志: ~/.dsh/scripts/kit-sync.log）"
+
+echo "== 7. MCP 接入配置（手动合并）=="
 echo "请把 $KIT_DIR/config/mcp-manager-entry.yml 的内容追加到:"
 echo "  $DSH_HOME/profiles/desktop/cordis.patch.yml"
 echo "（github.command 路径按需调整；服务器配置保存后 DSH 自动重载）"
 
-echo "== 6. 安装 MCP 管理面板插件（手动一次）=="
-echo "DSH 侧边栏 → 插件 → Add plugin → 选择目录: $KIT_DIR/plugin-mcp-hub"
+echo "== 8. 安装 MCP 管理面板插件（手动一次）=="
+echo "DSH 侧边栏 → 插件 → Add plugin → 选择目录: $KIT_DIR/plugin-mcp-hub 与 $KIT_DIR/plugin-task-chime"
 
 echo ""
 echo "✅ 完成。重启 DSH 后新会话验证：说「看下我的飞书」"

@@ -32,8 +32,13 @@ Write-Host "把 $KIT_DIR\config\mcp-manager-entry.yml 的内容追加到:"
 Write-Host "  $DSH_HOME\profiles\desktop\cordis.patch.yml"
 Write-Host "（github.command 改为 $exe 的完整路径；代理端口按需修改；保存后 DSH 自动重载）"
 
-Write-Host "== 7. 安装 MCP 管理面板插件（手动一次）=="
-Write-Host "重启 DSH → 侧边栏 插件 → Add plugin → 选择目录: $KIT_DIR\plugin-mcp-hub"
+Write-Host "== 7. 注册双向自动同步（每 2 小时拉取+推送）=="
+Copy-Item "$KIT_DIR\sync\dsh-kit-sync.ps1" "$DSH_HOME\scripts\" -Force
+schtasks /Create /F /TN "DshKitSync" /SC HOURLY /MO 2 /TR "powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden -File $DSH_HOME\scripts\dsh-kit-sync.ps1" | Out-Null
+Write-Host "同步任务已注册（日志: $DSH_HOME\scripts\kit-sync.log）"
+
+Write-Host "== 8. 安装 MCP 管理面板插件（手动一次）=="
+Write-Host "重启 DSH → 侧边栏 插件 → Add plugin → 选择目录: $KIT_DIR\plugin-mcp-hub 与 $KIT_DIR\plugin-task-chime"
 
 Write-Host ""
 Write-Host "✅ 完成。重启 DSH 后新会话验证：说「看下我的飞书」"
