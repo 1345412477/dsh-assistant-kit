@@ -103,9 +103,11 @@ drive media upload：form-data（file_name, parent_type=docx_image/docx_file/ccm
 
 ## 6. 权限现状
 
-- ✅ **已全部打通**（2026-11-16）：用户后台开通并发布 `base:record:retrieve` + `bitable:app:readonly`，重新授权后 record search/list/get 实测可用（练习场 3 条记录查询验证 ✓）。
-- 当前用户令牌授权范围（23 项，重授权时以此为准）：offline_access, space:document:retrieve, docx:document:readonly, docs:document.content:read, docs:document.media:download, drive:drive.metadata:readonly, drive:file:download, drive:file:view_record:readonly, search:docs:read, wiki:space:retrieve, wiki:node:retrieve, wiki:node:read, sheets:spreadsheet:read, sheets:spreadsheet.meta:read, base:app:read, base:table:read, base:record:read, base:record:retrieve, bitable:app:readonly, im:message:readonly, im:chat:read, contact:user.basic_profile:readonly, auth:user.id:read
-- 未来可能要补（用到时再走「后台开通→发布→重新授权」流程）：docx:document（块编辑写权限，自有文档实测已可用）、drive:drive（文件删移动）、sheets 写、im:message:send_as_user（发消息）、contact:user.employee_id:readonly（解锁 contact.v3.user.batchGetId 工具）。
+- ✅ **2026-11-19 二次扩权完成**：新增 6 项并重新 OAuth 授权，实测全通——`docx:document.block:convert`（md→块转换，此前 99991679 的缺口）、`docx:document`（块编辑）、`drive:drive`（云空间读写）、`sheets:spreadsheet`、`bitable:app`、`wiki:wiki`（知识库读写伞形权限，**不存在 wiki:node:write 这种写法**）、`contact:user.employee_id:readonly`。
+- ⚠️ `im:message:send_as_user` 授权页报 20043（后台未开成/应用形态不支持），已从 scope 移除；发消息仍走应用身份或后续补。
+- bootstrap 脚本 `feishu-bootstrap-oauth.py` 已改为非交互长轮询（打印 AUTH_URL 后等回调最长 20 分钟，适合 DSH 后台任务调用）；scope 清单以脚本内 SCOPE 为唯一权威（当前 34 项）。
+- 令牌续期：launchd 每小时静默续期不变；凭证变更自动触发 MCP 重连（重连瞬间约 10s 内部分工具会短暂 unknown，稍等重试即可）。
+- 飞书开权限三步法（用户侧）：后台权限管理勾选 → 版本管理与发布创建版本发布 → 重跑 bootstrap 脚本重新授权。
 - 实测规律：写接口（create/update）在缺对应写 scope 时也可能成功；读接口（search/list/get）严格要求 retrieve/readonly 类——飞书权限命名细节务必以报错为准。
 
 ## 7. 用户上下文
