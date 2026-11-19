@@ -20,8 +20,16 @@
 
 ## 快速开始（新机器）
 
-1. 按 `INSTALL-WINDOWS.md` 或 `INSTALL-MAC.md` 逐步操作
-2. 完成后在新会话里说一句「看下我的飞书」验证
+> ⚠️ DSH 账号登录只同步模型调用身份，**不**同步 MCP/插件/经验——本仓库就是配置同步层。
+> 新机完整流程 = DSH 里登录账号 + 下面三条命令（约 5 分钟）：
+
+```bash
+git clone https://github.com/1345412477/dsh-assistant-kit.git
+cd dsh-assistant-kit
+bash setup-mac.sh        # Windows: powershell -ExecutionPolicy Bypass -File setup-windows.ps1
+```
+
+脚本跑完后按提示完成两步手动项（MCP 配置合并、插件安装），详见 `INSTALL-WINDOWS.md` 或 `INSTALL-MAC.md`。
 
 ## 凭证安全
 
