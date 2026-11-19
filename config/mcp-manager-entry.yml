@@ -1,0 +1,31 @@
+# 追加到 ~/.dsh/profiles/desktop/cordis.patch.yml 的顶层列表末尾
+# （新机器：本段一次性加入；凭证 ref 先在 .credentials.yaml 的 refs 里就位）
+- id: mcp-manager
+  name: "@deepseek-ai/dsh-mcp-manager"
+  config:
+    servers:
+      feishu:
+        transport: stdio
+        startupTimeoutMs: 90000
+        command: npx
+        args: ["-y", "@larksuiteoapi/lark-mcp", "mcp", "--token-mode", "user_access_token", "-t", "preset.default,drive.v1.file.list,docx.v1.documentBlock.list,docx.v1.documentBlock.get,docx.v1.documentBlock.patch,docx.v1.documentBlock.batchUpdate,docx.v1.documentBlockChildren.create,docx.v1.documentBlockChildren.batchDelete,docx.v1.documentBlockDescendant.create,docx.v1.document.convert,drive.v1.file.createFolder,drive.v1.file.move,drive.v1.file.delete,drive.v1.file.copy,drive.v1.media.uploadPrepare,drive.v1.media.uploadFinish,drive.v1.media.batchGetTmpDownloadUrl,drive.v1.exportTask.create,drive.v1.exportTask.get,drive.v1.permissionMember.list,drive.v1.permissionMember.delete,drive.v1.permissionPublic.get,drive.v1.permissionPublic.patch,bitable.v1.appTableRecord.get,bitable.v1.appTableRecord.list,bitable.v1.appTableRecord.batchCreate,bitable.v1.appTableRecord.batchUpdate,bitable.v1.appTableRecord.batchDelete,bitable.v1.appTableRecord.delete,bitable.v1.appTableField.create,bitable.v1.appTableField.update,bitable.v1.appTableField.delete,bitable.v1.appTableView.list,bitable.v1.appTable.patch,bitable.v1.appTable.batchDelete,wiki.v2.space.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.list,wiki.v2.spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNode.moveDocsToWiki,im.v1.message.create,contact.v3.user.batchGetId"]
+        env:
+          APP_ID: "${credential:FEISHU_APP_ID}"
+          APP_SECRET: "${credential:FEISHU_APP_SECRET}"
+          USER_ACCESS_TOKEN: "${credential:FEISHU_USER_ACCESS_TOKEN}"
+      tencent-docs:
+        transport: streamable-http
+        url: "https://docs.qq.com/openapi/mcp"
+        headers:
+          Authorization: "${credential:TENCENT_DOCS_TOKEN}"
+      github:
+        transport: stdio
+        startupTimeoutMs: 60000
+        # Windows: "%USERPROFILE%\\.dsh\\bin\\github-mcp-server.exe" / macOS: "~/.dsh/bin/github-mcp-server"
+        command: "<github-mcp-server 可执行文件完整路径>"
+        args: ["stdio", "--toolsets", "all"]
+        env:
+          GITHUB_PERSONAL_ACCESS_TOKEN: "${credential:GITHUB_TOKEN}"
+          # 代理端口按新机器实际修改; 不走代理则删除以下两行
+          HTTPS_PROXY: "http://127.0.0.1:7897"
+          HTTP_PROXY: "http://127.0.0.1:7897"

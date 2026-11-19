@@ -4,6 +4,7 @@
 import http.server
 import json
 import os
+import sys
 import threading
 import urllib.parse
 import urllib.request
@@ -15,7 +16,11 @@ SCOPE = ('offline_access space:document:retrieve docx:document:readonly docs:doc
          'drive:file:view_record:readonly search:docs:read wiki:space:retrieve wiki:node:retrieve '
          'wiki:node:read sheets:spreadsheet:read sheets:spreadsheet.meta:read base:app:read '
          'base:table:read base:record:read base:record:retrieve base:record:create base:record:update '
-         'base:record:delete im:message:readonly im:chat:read contact:user.basic_profile:readonly auth:user.id:read')
+         'base:record:delete im:message:readonly im:chat:read contact:user.basic_profile:readonly auth:user.id:read '
+         # 2026-11-19 扩权：文档/云空间/表格/多维表格/知识库/消息/通讯录
+         'docx:document.block:convert docx:document drive:drive sheets:spreadsheet bitable:app '
+         'bitable:app:readonly wiki:wiki contact:user.employee_id:readonly')
+# 注：im:message:send_as_user 授权页报 20043（后台未开成/应用不支持），2026-11-19 移除
 CODE_FILE = '/tmp/feishu_oauth_code.txt' if os.name != 'nt' else os.path.join(os.environ.get('TEMP', '/tmp'), 'feishu_oauth_code.txt')
 
 def read_creds():
@@ -73,19 +78,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     app_id, app_secret = read_creds()
+    if os.path.exists(CODE_FILE):
+        os.remove(CODE_FILE)  # 清掉上次残留的 code，避免拿到过期授权码
     params = urllib.parse.urlencode({
         'app_id': app_id, 'redirect_uri': 'http://localhost:3000/callback',
         'scope': SCOPE, 'state': 'bootstrap',
     })
     url = f'https://accounts.feishu.cn/open-apis/authen/v1/authorize?{params}'
     threading.Thread(target=lambda: (http.server.HTTPServer(('127.0.0.1', 3000), Handler).serve_forever()), daemon=True).start()
-    print('请在浏览器打开并授权（60 秒内）：')
+    print('AUTH_URL:')
     print(url)
-    input('打开授权页后回车继续...')
-    for _ in range(30):
+    print('等待浏览器回调（最长 20 分钟，无需回车）...')
+    for _ in range(600):
         if os.path.exists(CODE_FILE):
             break
         time.sleep(2)
+    if not os.path.exists(CODE_FILE):
+        print('❌ 超时未收到授权回调，退出')
+        sys.exit(1)
     code = json.load(open(CODE_FILE))['code']
     body = json.dumps({'grant_type': 'authorization_code', 'client_id': app_id,
                        'client_secret': app_secret, 'code': code,
