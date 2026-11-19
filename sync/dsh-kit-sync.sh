@@ -80,7 +80,12 @@ fi
 git remote remove kit-sync-tmp 2>/dev/null
 
 # --- 第 3 步：拉取远端 → 应用到本机活跃位置 ---
-git fetch kit-sync-tmp main >>"$LOG" 2>&1 || { git remote remove kit-sync-tmp 2>/dev/null; log "FETCH-FAIL: 网络（下轮重试）"; exit 0; }
+git remote add kit-sync-tmp "$URL" 2>/dev/null
+if ! git fetch kit-sync-tmp main >>"$LOG" 2>&1; then
+  git remote remove kit-sync-tmp 2>/dev/null
+  log "FETCH-FAIL: 网络（下轮重试）"
+  exit 0
+fi
 git remote remove kit-sync-tmp 2>/dev/null
 if git merge --ff-only FETCH_HEAD -q >>"$LOG" 2>&1; then
   applied=0

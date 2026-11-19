@@ -67,6 +67,7 @@ if ($LASTEXITCODE -ne 0) {
 git remote remove kit-sync-tmp 2>$null
 
 # --- 第 3 步：拉取 -> 应用 ---
+git remote add kit-sync-tmp $url 2>$null
 git fetch kit-sync-tmp main >>$LOG 2>&1
 if ($LASTEXITCODE -ne 0) { git remote remove kit-sync-tmp 2>$null; Log "FETCH-FAIL（下轮重试）"; exit 0 }
 git remote remove kit-sync-tmp 2>$null
