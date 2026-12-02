@@ -8,6 +8,7 @@
 - 凭证：`~/.dsh/.credentials.yaml` refs：`FEISHU_APP_ID` / `FEISHU_APP_SECRET` / `FEISHU_USER_ACCESS_TOKEN` / `FEISHU_USER_REFRESH_TOKEN`。
 - 令牌直通：env `USER_ACCESS_TOKEN` 引用凭证；**每小时刷新由 macOS launchd 后台执行**（`~/Library/LaunchAgents/com.terrytang.feishu-token-refresh.plist`，uid 502，StartInterval 3600 + RunAtLoad，完全静默不占会话；`launchctl kickstart gui/502/com.terrytang.feishu-token-refresh` 可手动触发；卸载用 `launchctl bootout gui/502/com.terrytang.feishu-token-refresh`）；凭证变更自动触发 MCP 连接重建。
 - 令牌失效自救：运行 `python3 ~/.dsh/scripts/feishu-refresh-token.py`；若 refresh_token 失效（约 30 天不活动），需重新走 OAuth 授权（监听 3000 端口收回调，授权 URL 用 accounts.feishu.cn/open-apis/authen/v1/authorize，scope 见 §6）。
+- ⚠️ **过期表现易误判（2026-11-23 实测）**：令牌过期时 MCP 工具报 99991677，但直调脚本若只取 `res.data.users` 会静默得到空数组——**「搜不到」先怀疑令牌**，务必先判 `res.code==0` 再取数据；MCP 连接的令牌是启动时注入的，跨小时会话里可能比凭证文件旧，直调脚本每次重读凭证文件反而是更新鲜的那份。
 - lark-mcp 0.5.1 的 stdio 模式**不会**用 refresh_token 自动续期（loadFromStorage 直接清过期令牌），所以必须走上述管线，别删定时任务。
 
 ## 1. 工具暴露情况（实测 2026-11-15）
@@ -21,6 +22,9 @@
 - **im 仅 chat.list/chatMembers.get**（message.create 被 scope 过滤——需 im:message:send_as_user / im:message）
 - **contact.v3.user.batchGetId 未暴露**（需 contact:user.employee_id:readonly 之类）
 - 规律：用时先确认工具存在；缺则「后台补 scope + 调整 -t 列表 + 等重载」。未启用的大域（hire/corehr/mail/vc/calendar 等 1000+ 工具）按需再加。
+- ✅ **日历可直调 API（2026-11-23 实测）**：MCP 未挂 calendar 工具域，但用户令牌直调 open API 全通——① `GET /calendar/v4/calendars/primary` 拿主日历（返回字段名是 `calendar_id`，**不是 cal_id**，取错会 191001 invalid calendar_id）；② `GET /calendar/v4/calendars/{calendar_id}/events?start_time=&end_time=`（**秒级**时间戳，与多维表格的 13 位毫秒不同）列日程，主日历查询含受邀日程；③ events/{event_id} 单条详情的 attendees/organizer 可能返回空。用途：查日程/例会时间。
+- ✅ **日历加参会人实测（2026-11-23）**：`POST …/events/{event_id}/attendees?user_id_type=open_id`（body attendees:[{type:"user",user_id,is_optional}]）可用，响应返回**真实 display_name**。找人的坑：contact/v3 详情缺 scope（99991679）、im 群成员名可能被脱敏成「用户xxxxx」；可靠路径是 `GET /search/v1/user?query=英文名&user_id_type=open_id`（可按英文昵称命中，唯一结果即可信，配合群主身份交叉验证）。
+- ✅ **日历建日程实测（2026-11-23）**：`POST /calendar/v4/calendars/{calendar_id}/events`（user token，写权限直接可用）——body 传 summary / start_time / end_time（`{"timestamp":"秒级字符串"}`）/ need_notification；**不带 vchat 字段即普通日程（无线上会议）**；返回 event_id + app_link（客户端深链）。注意 summary 里的中文引号会被 API 保留，命名自行取舍。
 
 ## 2. 多维表格 Bitable ⭐
 
@@ -82,6 +86,7 @@ App(app_token, URL /base/xxx) → Table(table_id, tbl…) → View(view_id, vew�
 - 插入：documentBlockChildren.create（单层，index=-1 追加）；**documentBlockDescendant.create**（一次插嵌套块树，≤1000 块，临时 ID 经 block_id_relations 映射，根操作 block_id 填 document_id）。
 - 改删：documentBlock.patch / batchUpdate（replace_image 换图）；children.batchDelete。
 - md→块再插入：document.convert 拿块树 → descendant.create；图片 patch replace_image。
+- **分栏（grid）创建（2026-11-23 实测）**：descendant.create 一次性插 grid+grid_column 树会报 1770006 schema mismatch（children+grid_column 组合不过校验）——**正确姿势是逐层 children.create**：① 对 document 建 `block_type:24, grid:{column_size:N}` → 服务端**自动生成 N 个 grid_column 子块并返回 ID**；② 对每个 column 再 children.create 填内容（text/bullet 均可）。改动既有文档结构时：批量删除用页块 children.batchDelete(start,end)（左闭右开），从文档后部往前删避免索引漂移；改标题文字用 batchUpdate 的 update_text_elements（按 block_id 不受索引影响）。
 - 写权限 scope：docx:document / docx:document:write_only（未授权时补，见 §6）。
 - **实测（2026-11-15）**：自有文档在 docx:document:readonly 下即可块写入——descendant.create 验证通过（heading2+bullet 插入成功，临时 ID 经 block_id_relations 映射回真实 ID，index=-1 为末尾追加）；drive file.delete 验证通过（**返回空体 {} 即成功**，文件进回收站）。markdown 导入的块映射实测：H1→页面标题（file_name 即标题，勿再写 H1）、##→heading2、---→divider(22)、- →bullet(12)、嵌套列表→children 树、**粗体**→text_run.bold。
 
@@ -114,6 +119,11 @@ drive media upload：form-data（file_name, parent_type=docx_image/docx_file/ccm
 
 - 租户：<公司名>（<租户>.feishu.cn）；用户 open_id：<OWNER_OPEN_ID>（<用户>）。
 - 周报惯例：标题「11月2周 | 姓名」，三大块 1️⃣Hiring-System 2️⃣Team-Building（标题行带漏斗数字）3️⃣学习；不写署名行（标题已有名字）。
+- ⭐ **日报惯例（2026-11-24 用户定稿，长期有效）**：
+  - 标题「日报｜11月24日｜<用户>」（全角竖线 ｜ 分隔，日期=当天）；存放「<用户>日报及周报」文件夹（token <DAILY_REPORT_FOLDER_TOKEN>）。
+  - **固定四段架构（缺一不可，写完自查）**：一、今日工作总览（表格：板块/事项/关键产出）→ 二、今日工作明细（H3 小节 1️⃣2️⃣…，重要事项附截图或文档链接，图文结合）→ 三、明日计划（待办 `- [ ]`）→ 四、今日小结（引用块一句话总结）。
+  - **遗漏提醒义务**：动笔前先向用户核对四段要素是否都有素材；写完后若某段缺失（最常见=明日计划），必须在回复里明确提醒「还差明日计划（或 XX）没写」，不得静默交付残缺版。
+  - 生成链路：docx_builtin_import 正文 → 页块 children.create 建 image 占位块（block_type 27）→ curl upload_all（parent_type=docx_image，**parent_node=图块 ID**）→ batchUpdate replace_image 绑定 → file_move 入文件夹；`ccm_import_open` 素材通道在当前租户 1061004 禁用，markdown 带图导入不可用。参考成品：日报｜11月23日（<DOCX_TOKEN_1>）、日报｜11月24日（<DOCX_TOKEN_2>）。
 - 多维表格实战案例：「Interview Question Bank」招聘面试题库（知识库节点 <WIKI_NODE_INTERVIEW_BANK>）。
 
 ## 8. 飞书模板设计语言（写文档/建表前先对照）⭐
@@ -233,3 +243,72 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - 插件清单页（内置插件）搜索过滤只作用于清单卡片；官方配置页卡片在「官方」分组，搜索词不含其标题时会被过滤掉——别把过滤后的视图当成"页面不存在"
 - bundle 详情页标题用 meta.title；DETAIL.md 读取失败会显示原因 + Retry
 - 安装：`plugin_manager install_bundle` + 工作区绝对路径；本地目录安装是**链接**，改文件即改插件；卸载用 remove_bundle
+
+## 14. 腾讯会议 CLI `tmeet`（2026-11-30 发现并实测）⭐
+
+**本机已有腾讯会议官方 CLI，不需要企业 API 凭证 AppId/SecretId！** 路径 `~/.local/bin/tmeet`，PATH 可直接调用。
+
+### 14.1 版本与更新（2026-11-30 已升级 v1.1.0 → v1.1.2）
+- `tmeet update check` 查新版；`tmeet update run` 自更新（**依赖 PATH 里的 npm**）。
+- ⚠️ 默认 PATH 没有 npm（只有 `~/.local/bin/node`）。更新前先挂 DSH 自带 node：
+  `export PATH="$HOME/.dsh/bin/node-dist/bin:$PATH"; export npm_config_registry=https://registry.npmmirror.com`（官方源不可达，必须走 npmmirror）。
+- ⚠️ **升级后坑**：`update run` 无法从 pnpm 旧安装推断 prefix，会回落到 npm 默认 prefix `~/.dsh/bin/node-dist`，导致**新版本装了但 PATH 上仍是旧 shim**（`tmeet -V` 仍显示旧版）。修法：备份后把 `~/.local/bin/tmeet` 改成指向 `~/.dsh/bin/node-dist/bin/tmeet` 的软链。
+- 旧版残留 `~/.local/bin/tmeet.v1.1.0.bak` 与 pnpm 目录 `~/.local/tmeet`（49MB）可留作回滚，确认稳定后可删。
+- 更新同时会装一份**官方 skill** 到 `~/.tmeet/skills/tmeet-skill`（SKILL.md 24KB + references/ + scripts/）；DSH 不会自动加载，需要时手动链接进 `~/.dsh/skills/`。
+
+- 鉴权走 OAuth，**已登录（<用户>，openId <TMEET_OPEN_ID>）**；`tmeet auth status` 看状态（accessToken 有效期约 6h、refreshToken 约 30 天）。过期用 `tmeet auth login` 重新授权；登出 `tmeet auth logout`。
+- 子命令域：`auth` / `meeting`（create·get·update·cancel·list·list-ended·search·invitees-*）/ `contact`（search、lookup-by-email、lookup-by-phone）/ `record` / `minutes` / `report` / `control`（会中控制）/ `event`（实时事件）/ `app` / `tshoot` / `update`。
+- **建会实测命令**：
+  ```bash
+  tmeet meeting create \
+    --subject "会议主题" \
+    --start "2026-11-30T10:00+08:00" --end "2026-11-30T11:00+08:00" \
+    --timezone "Asia/Shanghai" --join-type 1 --format json-pretty
+  ```
+  返回 `data.meeting_info_list[0]` 含 **join_url**（`https://meeting.tencent.com/dm/xxxx`）+ **meeting_code**（9 位数字）+ meeting_id。`--join-type`：1 全员可入 / 2 仅受邀 / 3 仅企业内部。
+- 邀请参会人：`--invitees <openid,openid>`（腾讯会议 openId，非飞书 open_id；可用 `tmeet contact search` 按姓名/邮箱查）。时间紧时可用 `--join-type 1` 全员可入，链接直接发出去。
+- **飞书+腾讯会议串接标准流程**（实测）：① 飞书建日程（calendar events POST）→ ② `tmeet meeting create` 拿 join_url/meeting_code → ③ 飞书 `PATCH events/{id}` 写 `description`（链接+会议号）与 `location`（name="腾讯会议 549509007"，address=join_url）→ ④ 再 PATCH 一次带 `need_notification:true` 推送给参会人（注意：attendees 接口传空数组会报 190014，要通知就走 PATCH 的 need_notification）。
+- 坑：`_notice.update` 里会夹带升级提示，按提示在最终回答里转达即可，不要自动升级。
+
+## 15. 飞书考勤 attendance（2026-11-30 打通）⭐
+
+**考勤接口只支持应用身份（tenant_access_token），用户身份会报 `99991668 user access token not support`。**
+
+- 必需的应用权限（开放平台→权限管理→发布版本生效，**应用身份权限不需要用户重授权**）：`attendance:rule:readonly`（考勤组/班次）、`attendance:task:readonly`（打卡流水）、`contact:user.base:readonly`、`contact:department:readonly`。
+- ⚠️ 光有 contact scope 不够：`/contact/v3/users/find_by_department?department_id=0` 报 `40004 no dept authority error`，`/contact/v3/departments` 返回 0 个部门——因为**「通讯录权限范围」还是"仅部分成员"**（`/contact/v3/scopes` 可查：user_ids 只有 1 个、all_members 为 None）。需在应用详情把权限范围改成「全部成员」。
+- ✅ **绕开通讯录的取数路径（实测有效）**：用**用户身份**从 IM 群拿成员 → 再用**应用身份**查打卡。
+  1. 群成员：`GET /im/v1/chats/{chat_id}/members?member_id_type=user_id`（⚠️ 参数名是 **member_id_type**，误写 user_id_type 会拿回 open_id，导致考勤侧 `1220001 userIds all invalid`）
+  2. 全员群 chat_id 记录：`<CHAT_ID_全员群>`（<公司名>）；Infra：`<CHAT_ID_Infra>`
+  3. 打卡流水：`POST /attendance/v1/user_tasks/query?employee_type=employee_id&ignore_invalid_users=true`，body `{user_ids:[user_id字符串], check_date_from:20261101, check_date_to:20261130}`（日期是 **int YYYYMMDD**，不是时间戳）
+- 返回结构：`data.user_task_results[]` 每项 = 一个 user×day，含 `employee_name / day / shift_id / records[]`；每条 record 的 `check_in_result` / `check_out_result` 枚举：`Normal` 正常、`Lack` 缺卡（对应 record_id 与 check_out_record 均为空即真缺失）、`Late` 迟到、`Early` 早退、`NoNeedCheck` 无需打卡、`Todo` 尚未打卡。
+- 口径：应出勤日 = records 中存在非 NoNeedCheck 项的日子（公司双休，无周末排班）；缺卡次数按 上/下班各记 1 次。
+- 已知考勤组：`<ATTENDANCE_GROUP_ID>`「<考勤组名>」，班次 2 个。
+- 现成脚本：`~/.dsh/scripts/feishu-attendance-report.py`（自动取 tenant token、列组、查流水、出汇总；`--raw` 打印原始结构）。
+
+### 15.1 请假数据来自审批模块（2026-11-30 打通）
+考勤打卡流水**不带请假信息**（`NoNeedCheck` 只是结果标记），请假必须走审批 API。
+
+- 权限：`approval:approval:readonly`（用户身份，三选一里够用那个）→ 授权页报 20043 说明后台只开了应用身份，需勾「用户身份」再发布再重授权。
+- 列举审批定义：`GET /approval/v4/approvals?page_size=100`（**用户身份**；返回 `data.items[]` 含 approval_code / approval_name / group_name，注意不是 approval_list）。请假定义 code = `695F6F5C-E8D7-4620-8453-1AA9939CE576`（组「考勤」），加班 `664AD431-…`、外出 `6BE9CBCB-…`、出差 `38A5F158-…`、补卡(三方) `B0F736E7-…`。
+- ⚠️ 实例列表**只认应用身份**（用户身份报 99991668）：`POST /approval/v4/instances/query?page_size=100` body 仅 `{"approval_code":"..."}` 即可；返回 `data.instance_list[]`，每项 = {approval, group, instance}，**列表只有摘要**（instance.code/user_id/serial_id/status/start_time(毫秒)/title 为空）。
+- ⚠️ 时间过滤字段不可靠（传秒/毫秒/ISO 都不生效，还全时段返回；传 `instance_status` 直接 99992402）。要按时间筛得自己过滤。
+- 实例详情：`GET /approval/v4/instances/{instance_code}?locale=zh-CN`（应用身份）→ `data.form` 是 JSON 字符串；请假数据在 `widgetLeaveGroupV2` 的 value —— **是 dict 不是 list**：`{"name":"事假","start":"2026-11-25T00:00:00+08:00","end":"2026-11-26T00:00:00+08:00","interval":"1","unit":"DAY","reason":"...","timezoneOffset":-480}`。
+- 口径：`interval`+`unit=DAY` 即请假天数（"0.5"=半天）；start~end 是左闭右开（end 当天不含）。
+- **验证过的一致性**：全天请假的日子在打卡流水里正是整天 `NoNeedCheck`；半天假则表现为上班打卡时间晚于上班时间（如 13:22 才打卡）且不判缺卡。
+
+## 16. 会议纪要 → 飞书文档（2026-12-01 实战与坑）
+
+### 16.1 腾讯会议纪要取数（tmeet record）
+- 用户给的「回顾文件」链接形如 `https://meeting.tencent.com/crm/<code>`，**该网页是 JS 渲染，web_fetch 抓不到正文**，必须走 CLI。
+- ✅ 最优姿势（无需知道 meeting_id）：`tmeet record content --action minutes --share-url "https://meeting.tencent.com/crm/xxx" --page-size 5`
+  - ⚠️ page-size 会被夹到 **1~5**（传 50 会警告并 clamp）
+  - 返回 `data.list[0].meeting_minute`：`minute`（整段纪要 markdown 风格文本）、`todos[]`（结构化待办，含 content + executor_list[].nick）
+- 元信息补全：`tmeet record search --query "文件名关键字" --start … --end …` 返回 `duration_seconds / meeting_code / record_start_time / record_end_time / subject / file_name / record_file_id`（**不支持 --record-file-id 过滤**）。
+- 其它可用形态：`record content --action transcript`（逐字稿，`--share-url` 或 `--record-file-id`）、`--action todos/paragraphs/timeline`；`tmeet minutes get` 需 minute-id（全局纪要），`--meeting-id` 常返回空。
+
+### 16.2 写入飞书知识库的权限坑 ⭐
+- 知识库「新人入职指北」= `<WIKI_SPACE_ID_新人入职指北>`；节点「会议记录」= `node_token <WIKI_NODE_MEETING_NOTES>`（obj_token `<DOCX_TOKEN_MEETING_NOTES>`，docx）。
+- **子文档命名规范（已统一）**：`YYYY-MM-DD 会议主题`，如「2026-11-23 11月3周周例会」「2026-11-24 Nov24-例会」。
+- 现有纪要正文模板（腾讯会议自动同步风格）：引用块放「时间/时长、日期、会议号、录制回放」→ 一行说明「由腾讯会议云录制自动同步…」→ `heading2 摘要` → 摘要正文 → divider → 文本分节标题（一、二、三…）→ 小标题（1./2.）→ 无序列表；待办单列一节。
+- ⚠️ **创建节点返回 `131006 node permission denied, user needs edit permission`**：空间 `visibility=public` 只能读，**写节点必须是空间成员**。用 `GET /wiki/v2/spaces/{space}/members` 确认（该空间成员只有<同事A> <同事A>/admin，<用户>不在其中）。
+- 结论：**没有编辑权限的知识库，读得到但写不进**；要写入先让管理员把用户加为空间成员（或成员申请通过）。不要反复重试建节点。

@@ -1,0 +1,22 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "@local/mcp-hub": "link:/Users/terrytang/Documents/deepseek-harness/default-workspace/dsh-assistant-kit/plugin-mcp-hub",
+    "dsh-memory-evolve": "^0.1.0",
+    "dsh-notify-me": "1.28.7",
+    "dshmarket": "^1.85.1"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@local/mcp-hub",
+        "dsh-memory-evolve",
+        "dshmarket",
+        "dsh-notify-me"
+      ]
+    }
+  }
+}

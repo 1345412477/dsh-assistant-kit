@@ -112,8 +112,11 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.dsh\scripts\setup-wi
 ## 第 8 步：安装 MCP 管理面板插件
 
 1. 重启 DeepSeek Harness（或等 HMR 重载）
-2. 侧边栏 **插件** → 页面里 **Add plugin / 添加插件** → 选择本地目录 `dsh-assistant-kit\plugin-mcp-hub 与 plugin-task-chime（两个本地插件，同样方式安装）`
-3. 启用后，设置 → 内置插件 里可看到 MCP 管理 插件运行中
+2. 侧边栏 **插件** → **Add plugin**：
+   - 本地目录 `dsh-assistant-kit\plugin-mcp-hub`（MCP 管理面板）
+   - npm 包名逐个安装：`dsh-notify-me`、`dsh-memory-evolve`、`dshmarket`
+3. Windows 桌面端通知由宿主发原生 Toast（审批带「同意/拒绝」按钮），无需额外助手
+4. 设置 → 通知提醒 里打开「启用提醒」；设置 → 内置插件 里可看到 MCP 管理 插件运行中
 
 ## 第 9 步：验证
 

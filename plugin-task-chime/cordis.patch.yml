@@ -1,4 +1,0 @@
-- insert:
-    - id: task-chime
-      name: '@local/task-chime'
-      config: {}

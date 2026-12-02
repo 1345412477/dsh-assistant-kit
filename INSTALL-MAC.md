@@ -60,14 +60,17 @@ python3 dsh-assistant-kit/scripts/feishu-bootstrap-oauth.py
   ```
 - 代理端口按新机器实际修改
 
-## 第 5 步：安装 MCP 管理面板插件
+## 第 5 步：安装 DSH 插件（清单见 PLUGINS.md）
 
-```bash
-cd dsh-assistant-kit/plugin-mcp-hub 与 plugin-task-chime（两个本地插件，同样方式安装）
-# 方式一：DSH 插件页 → Add plugin → 选择本目录
-# 方式二：命令行
-dsh plugin --profile desktop add "$(pwd)"
-```
+重启 DSH → 侧边栏 **插件** → **Add plugin**：
+
+1. 本地插件：选择 `dsh-assistant-kit/plugin-mcp-hub` 目录（MCP 管理面板）
+2. npm 插件：逐个输入包名安装 `dsh-notify-me`、`dsh-memory-evolve`、`dshmarket`
+3. dsh-notify-me 装完编译 macOS 通知助手并授权（必做）：
+   ```bash
+   bash ~/.dsh/profiles/desktop/node_modules/dsh-notify-me/macos/build.sh
+   ```
+   首次弹通知选「允许」（点错去 系统设置 → 通知 → DSH Notify 手动开）；验证入口：设置 → 通知提醒 → 高级设置 → 「macOS 通知助手：已就绪」。
 
 ## 第 6 步：验证
 

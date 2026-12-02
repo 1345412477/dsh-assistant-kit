@@ -37,8 +37,11 @@ Copy-Item "$KIT_DIR\sync\dsh-kit-sync.ps1" "$DSH_HOME\scripts\" -Force
 schtasks /Create /F /TN "DshKitSync" /SC HOURLY /MO 2 /TR "powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden -File $DSH_HOME\scripts\dsh-kit-sync.ps1" | Out-Null
 Write-Host "同步任务已注册（日志: $DSH_HOME\scripts\kit-sync.log）"
 
-Write-Host "== 8. 安装 MCP 管理面板插件（手动一次）=="
-Write-Host "重启 DSH → 侧边栏 插件 → Add plugin → 选择目录: $KIT_DIR\plugin-mcp-hub 与 $KIT_DIR\plugin-task-chime"
+Write-Host "== 8. 安装 DSH 插件（手动一次，清单见 PLUGINS.md）=="
+Write-Host "重启 DSH → 侧边栏 插件 → Add plugin："
+Write-Host "  - 本地目录: $KIT_DIR\plugin-mcp-hub（MCP 管理面板）"
+Write-Host "  - npm 包名逐个安装: dsh-notify-me / dsh-memory-evolve / dshmarket"
+Write-Host "Windows 桌面端通知由宿主发原生 Toast（审批带按钮），无需额外助手"
 
 Write-Host ""
 Write-Host "✅ 完成。重启 DSH 后新会话验证：说「看下我的飞书」"

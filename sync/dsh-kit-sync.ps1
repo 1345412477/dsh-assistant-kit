@@ -32,6 +32,8 @@ Get-ChildItem "$env:USERPROFILE\.dsh\scripts\*.py","$env:USERPROFILE\.dsh\script
   SyncFile $_.FullName ("scripts/" + $_.Name)
 }
 SyncFile "$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml" "config/snapshots/$HOST.cordis.patch.yml"
+# 插件清单快照（精确版本钉子，换机恢复以此为准）
+SyncFile "$env:USERPROFILE\.dsh\profiles\desktop\package.json" "config/snapshots/$HOST.profile-package.json"
 # 凭证 ref 名清单（仅键名）
 if (Test-Path $CRED) {
   $refs = Select-String -Path $CRED -Pattern '^\s+([A-Z_]+):' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique

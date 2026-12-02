@@ -17,6 +17,8 @@
 | `launchd/*.plist` | macOS 定时刷新 | `~/Library/LaunchAgents/` |
 | `plugin-mcp-hub/` | MCP 管理面板插件（设置开关 UI）| 通过 DSH 插件页 Add plugin 安装 |
 | `config/mcp-manager-servers.template.yml` | MCP 服务器接入配置模板 | 合并进 `~/.dsh/profiles/desktop/cordis.patch.yml` |
+| `PLUGINS.md` | DSH 插件清单基线与恢复步骤（npm 包名 + 版本）| 按清单在插件页安装 |
+| `config/snapshots/` | 各主机快照：cordis.patch.yml / 凭证键名 / 插件版本清单 | 仅作参考与比对，不自动应用 |
 
 ## 快速开始（新机器）
 
@@ -29,7 +31,7 @@ cd dsh-assistant-kit
 bash setup-mac.sh        # Windows: powershell -ExecutionPolicy Bypass -File setup-windows.ps1
 ```
 
-脚本跑完后按提示完成两步手动项（MCP 配置合并、插件安装），详见 `INSTALL-WINDOWS.md` 或 `INSTALL-MAC.md`。
+脚本跑完后按提示完成两步手动项（MCP 配置合并、插件安装），详见 `INSTALL-WINDOWS.md` 或 `INSTALL-MAC.md`；插件装哪些、装完还要做什么，看 `PLUGINS.md`。
 
 ## 凭证安全
 

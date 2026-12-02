@@ -46,6 +46,8 @@ for f in "$HOME"/.dsh/scripts/*.py "$HOME"/.dsh/scripts/*.sh; do
 done
 # 本机 profile 配置快照（含 ${credential:} 占位符，不含明文密钥）
 sync_file "$HOME/.dsh/profiles/desktop/cordis.patch.yml" "config/snapshots/$HOST.cordis.patch.yml"
+# 插件清单快照（精确版本钉子，换机恢复以此为准）
+sync_file "$HOME/.dsh/profiles/desktop/package.json" "config/snapshots/$HOST.profile-package.json"
 # 凭证 ref 名清单（仅键名）
 grep -E "^\s+[A-Z_]+:" "$CRED" 2>/dev/null | sed 's/:.*//;s/^\s*//' | sort -u > "config/snapshots/$HOST.credential-refs.txt"
 changed=1  # ref 清单每轮重写，靠 git 判定是否有实质变更

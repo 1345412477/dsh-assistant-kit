@@ -19,7 +19,11 @@ SCOPE = ('offline_access space:document:retrieve docx:document:readonly docs:doc
          'base:record:delete im:message:readonly im:chat:read contact:user.basic_profile:readonly auth:user.id:read '
          # 2026-11-19 扩权：文档/云空间/表格/多维表格/知识库/消息/通讯录
          'docx:document.block:convert docx:document drive:drive sheets:spreadsheet bitable:app '
-         'bitable:app:readonly wiki:wiki contact:user.employee_id:readonly')
+         'bitable:app:readonly wiki:wiki contact:user.employee_id:readonly '
+         # 2026-11-30 扩权：审批（请假数据来源）
+         # 注：attendance:* / contact:department:readonly 等在授权页报 20043（未开通用户身份类型），
+         # 且非必需（考勤走应用身份、全员名单用群成员绕行），故不放入用户授权 scope。
+         'approval:approval:readonly')
 # 注：im:message:send_as_user 授权页报 20043（后台未开成/应用不支持），2026-11-19 移除
 CODE_FILE = '/tmp/feishu_oauth_code.txt' if os.name != 'nt' else os.path.join(os.environ.get('TEMP', '/tmp'), 'feishu_oauth_code.txt')
 
