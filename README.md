@@ -9,7 +9,7 @@
 
 | 目录/文件 | 用途 | 新机器位置 |
 |---|---|---|
-| `handbooks/feishu-assistant.md` | 飞书/腾讯文档/GitHub 经验手册（17 章） | `~/.dsh/handbooks/` |
+| `handbooks/feishu-assistant.md` | 飞书/腾讯文档/GitHub 经验手册（0–17 节，含 12.1/17） | `~/.dsh/handbooks/` |
 | `skills/feishu-docs/SKILL.md` | 助手技能（新会话自动加载） | `~/.dsh/skills/feishu-docs/` |
 | `scripts/feishu-refresh-token.py` | 飞书令牌每小时刷新 | `~/.dsh/scripts/` |
 | `scripts/feishu-bootstrap-oauth.py` | 新机器一次性飞书 OAuth 授权 | 同上 |
