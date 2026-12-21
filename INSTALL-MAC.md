@@ -56,7 +56,9 @@ bash ~/.dsh/profiles/desktop/node_modules/dsh-notify-me/macos/build.sh
 活跃文件 `~/.dsh/profiles/desktop/cordis.patch.yml`（顶层 YAML 列表）。把 `config/mcp-manager-entry.yml` 的这一段 `- id: mcp-manager` 合进去（没有旧段就追加）：
 
 ```bash
+mkdir -p ~/.dsh/backups
 cp ~/.dsh/profiles/desktop/cordis.patch.yml ~/.dsh/backups/cordis.patch.yml.bak-$(date +%Y%m%d-%H%M%S)
+echo >> ~/.dsh/profiles/desktop/cordis.patch.yml   # 补一个换行，避免上一行末尾没换行
 sed "s|/Users/terrytang|$HOME|g" ~/dsh-assistant-kit/config/mcp-manager-entry.yml >> ~/.dsh/profiles/desktop/cordis.patch.yml
 ```
 

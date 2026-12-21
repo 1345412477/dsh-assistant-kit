@@ -41,7 +41,7 @@ echo "launchd 已注册（同步日志: ~/.dsh/scripts/kit-sync.log）"
 
 echo "== 5. MCP 配置（手动合并，详见 MCP.md）=="
 echo "把 $KIT_DIR/config/mcp-manager-entry.yml 合进 ~/.dsh/profiles/desktop/cordis.patch.yml 顶层列表。"
-echo "  一行命令（路径里的 /Users/terrytang 换成 \$HOME）："
+echo "  一行命令（路径里的 /Users/terrytang 换成 \$HOME；若文件末尾没换行先 echo >> 补一行）："
 echo "    sed \"s|/Users/terrytang|\$HOME|g\" $KIT_DIR/config/mcp-manager-entry.yml >> ~/.dsh/profiles/desktop/cordis.patch.yml"
 echo "  ⚠️ 已有 - id: mcp-manager 段就别重复追加，改它的 config.servers。"
 echo "  三台 MCP（feishu / tencent-docs / github）都是 toolLoading: on-demand。"
