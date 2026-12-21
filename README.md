@@ -50,3 +50,9 @@ bash setup-mac.sh        # Windows: powershell -ExecutionPolicy Bypass -File set
 - **仓库里没有任何 Token**。密钥都在本机 `~/.dsh/.credentials.yaml`（600 权限）；快照里只存 ref 名。
 - 凭证均为账号绑定：飞书 OAuth（refresh token 约 30 天需一次授权）、腾讯文档个人 Token、GitHub PAT。
 - 换机推荐在新机器**重新授权**一次（`feishu-bootstrap-oauth.py` 引导完成），不要复制旧凭证。
+
+## 公开版脱敏说明（2026-12-21）
+
+公开仓库里的手册已脱敏：公司名/租户域名、同事姓名与 open_id、群 chat_id、日历 ID、wiki 空间/node、文档 token、考勤组 ID、腾讯文档 user_id、腾讯会议 openId 等，统一用 `<公司名>`、`<同事A>`、`<OWNER_OPEN_ID>`、`<CHAT_ID_全员群>` 这类**占位符**代替；真实值只留在本机私密副本（`~/.dsh/private/feishu-assistant.full.md`，600 权限，不在仓库、不在同步范围）。看手册时遇到占位符，需要真实值就去查本地私密副本。
+
+> 本仓库的提交历史也已重写/脱敏；未脱敏的旧历史另存在私有仓库 `dsh-assistant-kit-unsanitized`（仅本机所有者可见，可手动删除）。
