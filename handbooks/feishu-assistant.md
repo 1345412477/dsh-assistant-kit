@@ -181,7 +181,7 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - **Token 过期表现：错误码 400006** → 让用户重新访问授权页复制新 Token，更新凭证 ref 即可（无自动续期；个人 token 有效期官方未注明，实测长期稳定）
 - **错误码 400007 = 需要腾讯文档超级会员**（部分高级操作），告知用户升级链接 https://docs.qq.com/vip?immediate_buy=1
 - **频率限制**：免费 2000 次/天，超级会员 2 万/天，Plus 4 万/天
-- **工具 227 个**，常用域：
+- **工具 227 个（2026-12-21 实测 257 个；已开 on-demand，先 `mcp__tencent-docs__load_tools`）**，常用域：
   - `create_smartcanvas_by_mdx`（⭐创建智能文档，MDX 格式；图片须先 `upload_image` 拿 image_id）——注意实际工具名是 **_by_mdx** 不是 _by_markdown
   - `doc_create_with_markdown`（创建 Word 类在线文档 DOC）、`doc_*`（DOC 文档块级读写全套：insert_text/replace_text/表格/批注/页眉页脚/书签等，能力比飞书 MCP 的块工具更细）
   - `smartsheet.*`（智能表格 = 腾讯文档版多维表格：list_tables/add_fields/add_records/update_records/list_records/add_view 等，入口先 `smartsheet_list_tables` 拿 sheet_id）
