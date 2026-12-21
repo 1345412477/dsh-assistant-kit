@@ -328,7 +328,7 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - 知识库「新人入职指北」= `<WIKI_SPACE_ID_新人入职指北>`；节点「会议记录」= `node_token <WIKI_NODE_MEETING_NOTES>`（obj_token `<DOCX_TOKEN_MEETING_NOTES>`，docx）。
 - **子文档命名规范（已统一）**：`YYYY-MM-DD 会议主题`，如「2026-11-23 11月3周周例会」「2026-11-24 Nov24-例会」。
 - 现有纪要正文模板（腾讯会议自动同步风格）：引用块放「时间/时长、日期、会议号、录制回放」→ 一行说明「由腾讯会议云录制自动同步…」→ `heading2 摘要` → 摘要正文 → divider → 文本分节标题（一、二、三…）→ 小标题（1./2.）→ 无序列表；待办单列一节。
-- ⚠️ **创建节点返回 `131006 node permission denied, user needs edit permission`**：空间 `visibility=public` 只能读，**写节点必须是空间成员**。用 `GET /wiki/v2/spaces/{space}/members` 确认（该空间成员只有<同事A> <同事A>/admin，<用户>不在其中）。
+- ⚠️ **创建节点返回 `131006 node permission denied, user needs edit permission`**：空间 `visibility=public` 只能读，**写节点必须是空间成员**。用 `GET /wiki/v2/spaces/{space}/members` 确认（该空间成员只有<同事A>（admin），<用户>不在其中）。
 - 结论：**没有编辑权限的知识库，读得到但写不进**；要写入先让管理员把用户加为空间成员（或成员申请通过）。不要反复重试建节点。
 
 - ✅ **查他人日程（2026-12-07 实测）**：`POST /calendar/v4/freebusy/list?user_id_type=open_id`（用户身份可用）body `{user_id: open_id, time_min/time_max: RFC3339 字符串}` → `freebusy_list[]`（start/end 是 **RFC3339 字符串**，非时间戳；只有忙/闲，无标题，calendar_id 不回显）。若对方把主日历共享给了 <用户>（`GET /calendar/v4/calendars` 列表里会出现 type=primary、role=writer 的对方日历，如<同事A> `<CALENDAR_ID_A>`），则可直接对该日历 events 拿到**带标题**的完整日程。
@@ -349,11 +349,12 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - ⚠️ 误建的普通群 `<CHAT_ID_AI_CRM_误建>`（同名【项目群】AI-CRM）待 <用户> 客户端手动解散。
 
 ### 17.2 人物别名映射表 ⭐（会议纪要与日常口语 → 通讯录真人）
-- <同事A> = <同事A> <OPEN_ID_A>（公司多数项目群群主/admin）
-- <同事B> / <同事B> / <同事B> = <同事B> <OPEN_ID_B>（AI电话销售/无人直播/GEO）
-- <同事C> / <同事C> = <同事C> <OPEN_ID_C>（ERP+MES/飞书群机器人）
-- <同事D> = <同事D> <OPEN_ID_D>
-- <同事E> = <同事E> <OPEN_ID_E>（HR系统/面试/财税工具方向；2026-12-09 经 search/v1/user 唯一命中确认，且其主日历 <CALENDAR_ID_B> 共享给 <用户>）
-- <同事F> = ？（CRM/公众号/展会调研方向；全员群 9 人无此名，疑为别名或外部人员——同上待确认）
-- 其余：<同事G>（设备巡检/Infra）、<同事H>、<同事E>、<同事I>
+> 公开版已脱敏：真实姓名 / open_id / 日历 ID 用下面这套占位符代替，真实对照只在本机未公开的私有笔记里。
+- `<同事A>`（别名占位，多个）= `<OPEN_ID_A>`（公司多数项目群群主/admin）
+- `<同事B>`（别名占位，多个）= `<OPEN_ID_B>`（AI电话销售/无人直播/GEO）
+- `<同事C>`（别名占位，多个）= `<OPEN_ID_C>`（ERP+MES/飞书群机器人）
+- `<同事D>` = `<OPEN_ID_D>`
+- `<同事E>` = `<OPEN_ID_E>`（HR系统/面试/财税工具方向；2026-12-09 经 search/v1/user 唯一命中确认，主日历 `<CALENDAR_ID_B>` 共享给 `<用户>`）
+- `<同事F>` = ？（CRM/公众号/展会调研方向；全员群 9 人无此名，疑为别名或外部人员——待确认）
+- 其余：`<同事G>`（设备巡检/Infra）、`<同事H>`、`<同事E>`、`<同事I>`
 - 查英文别名：`GET /search/v1/user?query=<英文名>&user_id_type=open_id`（可命中英文名/昵称，唯一结果即可信）

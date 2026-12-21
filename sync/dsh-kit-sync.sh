@@ -10,7 +10,7 @@ KIT_DIR="$HOME/dsh-assistant-kit"
 LOG="$HOME/.dsh/scripts/kit-sync.log"
 LOCK="/tmp/dsh-kit-sync.lock"
 CRED="$HOME/.dsh/.credentials.yaml"
-GIT_NAME="<用户>"; GIT_EMAIL="<git-email>"
+GIT_NAME="DSH Sync"; GIT_EMAIL="dsh-sync@example.invalid"
 HOST=$(hostname -s 2>/dev/null || hostname)
 PROXY="http://127.0.0.1:7897"
 

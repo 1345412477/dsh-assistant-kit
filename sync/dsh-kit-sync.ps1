@@ -4,7 +4,7 @@ $ErrorActionPreference = "Continue"
 $KIT_DIR = "$env:USERPROFILE\dsh-assistant-kit"
 $LOG = "$env:USERPROFILE\.dsh\scripts\kit-sync.log"
 $CRED = "$env:USERPROFILE\.dsh\.credentials.yaml"
-$GIT_NAME = "<用户>"; $GIT_EMAIL = "<git-email>"
+$GIT_NAME = "DSH Sync"; $GIT_EMAIL = "dsh-sync@example.invalid"
 $HOST = $env:COMPUTERNAME.ToLower()
 $PROXY = "http://127.0.0.1:7897"
 
