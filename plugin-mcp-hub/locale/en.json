@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "MCP management",
-    "description": "Manage your connected MCP servers in Settings: view connection status and enable or disable each one.",
-    "detail": "docs/DETAIL.md"
-  }
-}

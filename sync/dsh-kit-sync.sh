@@ -6,7 +6,7 @@
 #   3. 冲突自动 abort 并记日志，下轮重试；单机独占锁防重叠
 #   4. 网络失败静默退出（GitHub 间歇性），下轮再试
 set -u
-KIT_DIR="$HOME/Documents/deepseek-harness/default-workspace/dsh-assistant-kit"
+KIT_DIR="$HOME/dsh-assistant-kit"
 LOG="$HOME/.dsh/scripts/kit-sync.log"
 LOCK="/tmp/dsh-kit-sync.lock"
 CRED="$HOME/.dsh/.credentials.yaml"

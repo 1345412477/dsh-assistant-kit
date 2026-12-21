@@ -13,6 +13,7 @@
   config:
     transcriptView: detailed
     performanceUsage: detailed
+    linkOpening: new-tab
 - id: ui-settings
   name: "@deepseek-ai/dsh-client-ui-settings"
   config:
@@ -20,52 +21,7 @@
 - id: llm-pi-ai
   name: "@deepseek-ai/dsh-llm-pi-ai"
   config:
-    providers:
-      zai-coding-cn:
-        apiKeyEnv: ZAI_CODING_CN_API_KEY
-      ark:
-        displayName: 火山引擎
-        apiKeyEnv: ARK_API_KEY
-        api: openai-completions
-        baseURL: https://ark.cn-beijing.volces.com/api/plan/v3
-        models:
-          - id: deepseek-v4.1-flash
-            name: deepseek-v4.1-flash
-            input:
-              - text
-              - image
-          - id: deepseek-v4.1-flash-economy
-            name: deepseek-v4.1-flash-economy
-            input:
-              - text
-              - image
-          - id: glm-5.3-flash
-            name: glm-5.3-flash
-            input:
-              - text
-              - image
-          - id: glm-5.3
-            name: glm-5.3
-          - id: glm-5.4
-            name: glm-5.4
-          - id: deepseek-v4-pro
-            name: deepseek-v4-pro
-          - id: deepseek-v4-flash
-            name: deepseek-v4-flash
-          - id: doubao-seed-2.1-pro
-            name: doubao-seed-2.1-pro
-          - id: doubao-seed-2.1-lite
-            name: doubao-seed-2.1-lite
-          - id: doubao-seed-2.0-mini
-            name: doubao-seed-2.0-mini
-          - id: doubao-seed-evolving
-            name: doubao-seed-evolving
-          - id: kimi-k2.8-preview
-            name: kimi-k2.8-preview
-          - id: kimi-k3.1-pro
-            name: kimi-k3.1-pro
-          - id: ark-code-latest
-            name: ark-code-latest
+    providers: {}
 - id: locale
   name: "@deepseek-ai/dsh-client-locale"
   config:
@@ -77,6 +33,7 @@
       feishu:
         transport: stdio
         startupTimeoutMs: 90000
+        toolLoading: on-demand
         command: /Users/terrytang/.dsh/bin/npx
         args:
           [
@@ -88,23 +45,22 @@
             "-t",
             "preset.default,drive.v1.file.list,docx.v1.documentBlock.list,doc\
               x.v1.documentBlock.get,docx.v1.documentBlock.patch,docx.v1.docume\
-              ntBlock.batchUpdate,docx.v1.documentBlockChildren.create,docx.v1.\
-              documentBlockChildren.batchDelete,docx.v1.documentBlockDescendant\
-              .create,docx.v1.document.convert,drive.v1.file.createFolder,drive\
-              .v1.file.move,drive.v1.file.delete,drive.v1.file.copy,drive.v1.me\
-              dia.uploadPrepare,drive.v1.media.uploadFinish,drive.v1.media.batc\
-              hGetTmpDownloadUrl,drive.v1.exportTask.create,drive.v1.exportTask\
-              .get,drive.v1.permissionMember.list,drive.v1.permissionMember.del\
-              ete,drive.v1.permissionPublic.get,drive.v1.permissionPublic.patch\
-              ,bitable.v1.appTableRecord.get,bitable.v1.appTableRecord.list,bit\
-              able.v1.appTableRecord.batchCreate,bitable.v1.appTableRecord.batc\
-              hUpdate,bitable.v1.appTableRecord.batchDelete,bitable.v1.appTable\
-              Record.delete,bitable.v1.appTableField.create,bitable.v1.appTable\
-              Field.update,bitable.v1.appTableField.delete,bitable.v1.appTableV\
-              iew.list,bitable.v1.appTable.patch,bitable.v1.appTable.batchDelet\
-              e,wiki.v2.space.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.l\
-              ist,wiki.v2.spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNo\
-              de.moveDocsToWiki,im.v1.message.create,contact.v3.user.batchGetId"
+              ntBlock.batchUpdate,docx.v1.documentBlockChildren.batchDelete,doc\
+              x.v1.document.convert,drive.v1.file.createFolder,drive.v1.file.mo\
+              ve,drive.v1.file.delete,drive.v1.file.copy,drive.v1.media.uploadP\
+              repare,drive.v1.media.uploadFinish,drive.v1.media.batchGetTmpDown\
+              loadUrl,drive.v1.exportTask.create,drive.v1.exportTask.get,drive.\
+              v1.permissionMember.list,drive.v1.permissionMember.delete,drive.v\
+              1.permissionPublic.get,drive.v1.permissionPublic.patch,bitable.v1\
+              .appTableRecord.get,bitable.v1.appTableRecord.list,bitable.v1.app\
+              TableRecord.batchCreate,bitable.v1.appTableRecord.batchUpdate,bit\
+              able.v1.appTableRecord.batchDelete,bitable.v1.appTableRecord.dele\
+              te,bitable.v1.appTableField.create,bitable.v1.appTableField.updat\
+              e,bitable.v1.appTableField.delete,bitable.v1.appTableView.list,bi\
+              table.v1.appTable.patch,bitable.v1.appTable.batchDelete,wiki.v2.s\
+              pace.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.list,wiki.v2\
+              .spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNode.moveDocs\
+              ToWiki,im.v1.message.create,contact.v3.user.batchGetId,docx.v1.documentBlockChildren.create,docx.v1.documentBlockDescendant.create"
           ]
         env:
           APP_ID: "${credential:FEISHU_APP_ID}"
@@ -113,6 +69,7 @@
       tencent-docs:
         transport: streamable-http
         url: "https://docs.qq.com/openapi/mcp"
+        toolLoading: on-demand
         headers:
           Authorization: "${credential:TENCENT_DOCS_TOKEN}"
       github:
@@ -120,21 +77,18 @@
         startupTimeoutMs: 60000
         command: /Users/terrytang/.dsh/bin/github-mcp-server
         args: [ "stdio", "--toolsets", "all" ]
+        toolLoading: on-demand
         env:
           GITHUB_PERSONAL_ACCESS_TOKEN: "${credential:GITHUB_TOKEN}"
 - id: ui-theme
   name: "@deepseek-ai/dsh-client-ui-theme"
   config:
     preference: dark
-- id: llm-deepseek
-  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
-  config:
-    baseURL: https://ark.cn-beijing.volces.com/api/coding/v3
 - id: agent-default-model
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
-    provider: zai-coding-cn
-    model: glm-5.3-flash
+    provider: deepseek-account
+    model: deepseek-flash
     reasoningEffort: max
 - id: permission
   name: "@deepseek-ai/dsh-permission-presets"
@@ -150,3 +104,15 @@
         sandbox: danger-full-access
         approval: never
     defaultPreset: danger-full-access
+- id: ui-sidebar-documentpreview
+  name: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+  config:
+    newFilePreview: true
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    enabled: true
+- id: tencent-docs
+  disabled: true
+- id: feishu
+  disabled: true

@@ -1,7 +1,7 @@
 # dsh-kit-sync.ps1 — DSH 助手套件双向自动同步（Windows 版，计划任务每 2 小时调用）
 # 护栏同 mac 版：凭证值不进仓库；cordis.patch.yml 仅按主机名快照；冲突记日志下轮重试
 $ErrorActionPreference = "Continue"
-$KIT_DIR = "$env:USERPROFILE\Documents\deepseek-harness\default-workspace\dsh-assistant-kit"
+$KIT_DIR = "$env:USERPROFILE\dsh-assistant-kit"
 $LOG = "$env:USERPROFILE\.dsh\scripts\kit-sync.log"
 $CRED = "$env:USERPROFILE\.dsh\.credentials.yaml"
 $GIT_NAME = "<用户>"; $GIT_EMAIL = "<git-email>"

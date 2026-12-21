@@ -2,20 +2,30 @@
   "name": "dsh-profile-desktop",
   "private": true,
   "dependencies": {
-    "@local/mcp-hub": "link:/Users/terrytang/Documents/deepseek-harness/default-workspace/dsh-assistant-kit/plugin-mcp-hub",
+    "@deepseek-ai/dsh-feishu": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tencent-docs": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-tencent-meeting": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-wecom": "0.3.0-rc.4",
     "dsh-memory-evolve": "^0.1.0",
-    "dsh-notify-me": "1.28.7",
-    "dshmarket": "^1.85.1"
+    "dsh-notify-me": "1.28.15",
+    "dsh-whale-widget": "0.4.3",
+    "dshmarket": "1.88.7"
   },
   "dsh": {
     "profile": {
       "bundles": [
         "@deepseek-ai/dsh-base",
         "@deepseek-ai/dsh-web-app",
-        "@local/mcp-hub",
-        "dsh-memory-evolve",
+        "@deepseek-ai/dsh-desktop-host",
+        "@deepseek-ai/dsh-client-ui-connectors",
         "dshmarket",
-        "dsh-notify-me"
+        "dsh-memory-evolve",
+        "@deepseek-ai/dsh-tencent-docs",
+        "dsh-notify-me",
+        "dsh-whale-widget",
+        "@deepseek-ai/dsh-feishu",
+        "@deepseek-ai/dsh-tencent-meeting",
+        "@deepseek-ai/dsh-wecom"
       ]
     }
   }

@@ -2,9 +2,11 @@
 
 > 维护：lead 会话 2026-11-15 建立并通过实测验证。使用前先通读。飞书 MCP 的 serverName 是 `feishu`，工具名形如 `mcp__feishu__bitable_v1_appTableRecord_search`。
 
+> **2026-12-21 起 MCP 按需加载**：feishu / tencent-docs / github 三个 MCP 服务器都设 `toolLoading: on-demand`——工具默认不在工具表里。先调 `mcp__<server>__load_tools`（参数 `{ "tools": ["原始工具名", ...] }`，例：`["wiki_v2_space_list","docx_v1_documentBlock_list"]`），加载后再按 `mcp__<server>__<原始工具名>` 调用。系统提示词里有三台服务器的工具目录（原始名+一句话说明）。load_tools 只对当前 agent 生效（子 agent / fork 要重新加载）。官方连接器插件 `@deepseek-ai/dsh-feishu`、`@deepseek-ai/dsh-tencent-docs` 与这两个 MCP 重合，已在 `cordis.patch.yml` 用 `disabled: true` 停用；飞书/腾讯文档走 feishu / tencent-docs MCP。
+
 ## 0. 连接与令牌管线
 
-- MCP：`@larksuiteoapi/lark-mcp` 0.5.1，stdio，`--token-mode user_access_token`，配置在 `~/.dsh/profiles/desktop/cordis.patch.yml` 的 `mcp-manager` 条目（servers.feishu）。
+- MCP：`@larksuiteoapi/lark-mcp` 0.5.1，stdio，`--token-mode user_access_token`，配置在 `~/.dsh/profiles/desktop/cordis.patch.yml` 的 `mcp-manager` 条目（servers.feishu，`toolLoading: on-demand`）。
 - 凭证：`~/.dsh/.credentials.yaml` refs：`FEISHU_APP_ID` / `FEISHU_APP_SECRET` / `FEISHU_USER_ACCESS_TOKEN` / `FEISHU_USER_REFRESH_TOKEN`。
 - 令牌直通：env `USER_ACCESS_TOKEN` 引用凭证；**每小时刷新由 macOS launchd 后台执行**（`~/Library/LaunchAgents/com.terrytang.feishu-token-refresh.plist`，uid 502，StartInterval 3600 + RunAtLoad，完全静默不占会话；`launchctl kickstart gui/502/com.terrytang.feishu-token-refresh` 可手动触发；卸载用 `launchctl bootout gui/502/com.terrytang.feishu-token-refresh`）；凭证变更自动触发 MCP 连接重建。
 - 令牌失效自救：运行 `python3 ~/.dsh/scripts/feishu-refresh-token.py`；若 refresh_token 失效（约 30 天不活动），需重新走 OAuth 授权（监听 3000 端口收回调，授权 URL 用 accounts.feishu.cn/open-apis/authen/v1/authorize，scope 见 §6）。
@@ -118,10 +120,18 @@ drive media upload：form-data（file_name, parent_type=docx_image/docx_file/ccm
 ## 7. 用户上下文
 
 - 租户：<公司名>（<租户>.feishu.cn）；用户 open_id：<OWNER_OPEN_ID>（<用户>）。
-- 周报惯例：标题「11月2周 | 姓名」，三大块 1️⃣Hiring-System 2️⃣Team-Building（标题行带漏斗数字）3️⃣学习；不写署名行（标题已有名字）。
+- 周报惯例：标题「12月3周（12月14日–12月20日）｜<用户>」（月份+第N周，括号里写日期区间，两端带周几），三大块 1️⃣Hiring-System 2️⃣Team-Building（标题行带漏斗数字）3️⃣学习；不写署名行（标题已有名字）。
 - ⭐ **日报惯例（2026-11-24 用户定稿，长期有效）**：
-  - 标题「日报｜11月24日｜<用户>」（全角竖线 ｜ 分隔，日期=当天）；存放「<用户>日报及周报」文件夹（token <DAILY_REPORT_FOLDER_TOKEN>）。
+  - 标题「日报｜11月24日（周一）｜<用户>」（全角竖线 ｜ 分隔，日期=当天；**日期后必须带（周X）**，如「日报｜12月21日（周一）｜<用户>」）；存放「<用户>日报及周报」文件夹（token <DAILY_REPORT_FOLDER_TOKEN>）。
+  - **日期写周几（2026-12-21 用户要求，长期有效）**：日报/周报的标题和正文 `📅` 日期行都要带周几——日报正文 `📅 2026-12-15（周二）｜ <用户>`；周报正文 `📅 2026-12-14（周一）~ 12-20（周日）（12月第3周）｜ <用户>`；周报标题 `12月3周（12月14日–12月20日）｜<用户>`。周几用「周一…周日」，标题里日期用中文月日（正文 📅 行带年份）。
   - **固定四段架构（缺一不可，写完自查）**：一、今日工作总览（表格：板块/事项/关键产出）→ 二、今日工作明细（H3 小节 1️⃣2️⃣…，重要事项附截图或文档链接，图文结合）→ 三、明日计划（待办 `- [ ]`）→ 四、今日小结（引用块一句话总结）。
+  - **时间段标注（2026-12-07 起生效）**：明细每个事项小节标题**开头**标注时间段（放 emoji 编号之前），如「（10:00-11:15）2️⃣ AI 无人直播间部署」。时间必须以 **DSH 会话对话时间戳**为准（用户任务发起时间 → 完成时间，读 ~/.dsh/sessions/ 会话文件，多帧 zstd 需逐帧解压），**不要用记忆日志写入时刻**（那是轮次结束时间，比真实工作晚很多）；飞书消息时间做交叉校验。
+  - **内容口径（2026-12-07 起生效）**：明细只写「解决了什么问题 / 产出了什么」，不展开技术实现细节（框架、字段、接口名、报错码等一律不写；确需提及用「修复兼容问题」这类概括表述）。
+  - **项目合并原则（2026-12-07 起生效）**：同一项目的多个阶段/子任务（如部署 + 登录调试）合并为一个小节，不按时间拆成多个事项；时间段取该项目的完整区间（首个子任务开始 → 末个子任务结束）。
+  - **配图原则（2026-12-07 起生效）**：有可用素材的尽量配图——①优先用用户/会话已产生的截图；②系统上线、修复类事项可用 Chrome headless（--headless=new --ignore-certificate-errors --window-size=1440,900 --screenshot）截系统入口验证图；③流程：占位 image 块 → upload_all（parent_node=图块 ID，Content-Type 用 image/*，size 必须与实际一致）→ batchUpdate replace_image。
+  - **多图布局（2026-12-07 起生效）**：同一小节多图用 grid 分栏左右摆放（children.create 建 block_type:24 grid → 响应直接返回栏 ID → 每栏建 image 占位 → 逐栏上传绑定）；不要用 Pillow 竖向拼接长图（太占版面）。删除块：MCP batchDelete 或 curl DELETE children/batch_delete 均可，末端索引删除如报 invalid param 先拉结构核对。
+  - **知识库同步（2026-12-08 起生效）**：日报/周报写完并归档个人文件夹后，同步一份副本到知识库节点「2026 年 12 月日报&周报」（wiki 空间 <WIKI_SPACE_ID_新人入职指北>，父节点 <WIKI_NODE_DAILY_REPORT>）。流程：①建/复用中转夹（file.createFolder folder_token 传空=根目录）→ ②file.copy（folder_token=中转夹，注意 folder_token 必填、响应取 data.file.token）→ ③wiki_v2_spaceNode_moveDocsToWiki（path 传 space_id；data 传 obj_type=obj_token=副本、parent_wiki_token=<WIKI_NODE_DAILY_REPORT>、apply=true）→ ④删中转夹。命名统一：「日报｜X月X日（周X）｜<用户>」「X月X周（X月X日–X月X日）｜<用户>」（全角｜，日期带周几）。新月份需用户先建对应知识库节点。
+  - **用户手改包容（2026-12-07 起生效）**：用户会不定期手动编辑日报/周报（插图、删改、调顺序）。更新时：①只做增量修改（按块 ID 定位），不重建整篇、不回滚手改；②发现结构/索引与预期不符时，优先假设是用户手改所致，先拉全量块表核对再动；③手改内容一律保留，不要提醒或修复。
   - **遗漏提醒义务**：动笔前先向用户核对四段要素是否都有素材；写完后若某段缺失（最常见=明日计划），必须在回复里明确提醒「还差明日计划（或 XX）没写」，不得静默交付残缺版。
   - 生成链路：docx_builtin_import 正文 → 页块 children.create 建 image 占位块（block_type 27）→ curl upload_all（parent_type=docx_image，**parent_node=图块 ID**）→ batchUpdate replace_image 绑定 → file_move 入文件夹；`ccm_import_open` 素材通道在当前租户 1061004 禁用，markdown 带图导入不可用。参考成品：日报｜11月23日（<DOCX_TOKEN_1>）、日报｜11月24日（<DOCX_TOKEN_2>）。
 - 多维表格实战案例：「Interview Question Bank」招聘面试题库（知识库节点 <WIKI_NODE_INTERVIEW_BANK>）。
@@ -204,6 +214,12 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - Windows 差异已备好：setup-windows-task.ps1（每小时定时刷新）、github-mcp-server_Windows_x86_64、脚本跨平台兼容、代理端口注释
 - 仓库地址含 Token 的 remote 已从本地 .git/config 移除（安全）
 
+## 12.1 换机迁移 2026-12-21 更新
+
+- 仓库已搬到 `~/dsh-assistant-kit`（**不要放 `~/Documents`**：macOS TCC 会挡 launchd 的 git，日志报 `Unable to read current working directory: Operation not permitted`，自动同步从 2026-12-02 起一直全失败）。`~/.dsh/scripts/dsh-kit-sync.sh` 的 `KIT_DIR="$HOME/dsh-assistant-kit"`。同步任务：`launchctl kickstart -k gui/$(id -u)/com.terrytang.dsh-kit-sync`。
+- 当前基线（2026-12-21）：DSH **0.3.0-rc.4**；插件与 MCP 见仓库 `PLUGINS.md`、`MCP.md`。三个 MCP（feishu / tencent-docs / github）全部 `toolLoading: on-demand`；官方连接器里 feishu、tencent-docs 与 MCP 重合已停用，tencent-meeting、wecom 保留（腾讯会议已登录；企业微信未授权）。
+- `dsh-memory-evolve 0.1.0` 在 DSH 0.3.x 需本地补丁（`lib/advisor/index.js` 的 `ctx.root` 探测包 try/catch），升级/重装插件会覆盖——重装后跑仓库 `scripts/apply-memory-evolve-patch.py` 复核。
+
 ## 13. Codex CLI（2026-11-18 修复记录）
 
 本机有两套 Codex CLI：Homebrew/npm 全局（属用户 justinblue，/opt/homebrew/bin/codex）与 ChatGPT 桌面应用内置版（/Applications/ChatGPT.app/.../codex，版本更新）。两者共用 ~/.codex/config.toml。
@@ -215,6 +231,8 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - **账号可用模型目录**（chatgpt.com/backend-api/codex/models?client_version=<版本>，Bearer 用 auth.json 的 tokens.access_token，Header 带 ChatGPT-Account-Id；2026-11-18 查询）：gpt-6.2-sol（默认主力）、gpt-6.2-astra（最强复杂编码）、gpt-6.1-terra（视觉/高效）、gpt-reserve（轻量代理编码）、gpt-6.1-sol、gpt-6-astra、gpt-6-sol、gpt-6-luna、gpt-5.6-sol/terra/luna（legacy）、codex-auto-review。推理档：low/medium/high/xhigh/max/ultra（部分模型到 max 为止）。⚠️ gpt-5.1-codex-max 已不在目录中（ChatGPT 账号通道报 model_not_found）
 
 ## 11. DSH 插件开发经验（mcp-hub 实战，2026-11-17/18）
+
+> 2026-12-14 起 `@local/mcp-hub` 插件已卸载（DSH 自带 MCP 管理与设置页），源码见仓库历史提交；以下保留当时的开发经验。
 
 做「设置/插件页里的管理界面」类 UI 插件时的完整教训。插件源码：工作区 `dsh-mcp-hub/`（安装后链接此目录，文件改动即时生效，浏览器硬刷新拿新 client.js）。
 
@@ -312,3 +330,30 @@ Bug/需求管理同构：需求表(状态+优先级+负责人)、Bug 表(严重�
 - 现有纪要正文模板（腾讯会议自动同步风格）：引用块放「时间/时长、日期、会议号、录制回放」→ 一行说明「由腾讯会议云录制自动同步…」→ `heading2 摘要` → 摘要正文 → divider → 文本分节标题（一、二、三…）→ 小标题（1./2.）→ 无序列表；待办单列一节。
 - ⚠️ **创建节点返回 `131006 node permission denied, user needs edit permission`**：空间 `visibility=public` 只能读，**写节点必须是空间成员**。用 `GET /wiki/v2/spaces/{space}/members` 确认（该空间成员只有<同事A> <同事A>/admin，<用户>不在其中）。
 - 结论：**没有编辑权限的知识库，读得到但写不进**；要写入先让管理员把用户加为空间成员（或成员申请通过）。不要反复重试建节点。
+
+- ✅ **查他人日程（2026-12-07 实测）**：`POST /calendar/v4/freebusy/list?user_id_type=open_id`（用户身份可用）body `{user_id: open_id, time_min/time_max: RFC3339 字符串}` → `freebusy_list[]`（start/end 是 **RFC3339 字符串**，非时间戳；只有忙/闲，无标题，calendar_id 不回显）。若对方把主日历共享给了 <用户>（`GET /calendar/v4/calendars` 列表里会出现 type=primary、role=writer 的对方日历，如<同事A> `<CALENDAR_ID_A>`），则可直接对该日历 events 拿到**带标题**的完整日程。
+
+- ⚠️ **日历共享（ACL）实测（2026-12-07）**：把主日历共享给他人用 `POST /calendar/v4/calendars/{cal_id}/acls?user_id_type=open_id&need_notification=true`，body 必须 `{"role":"writer|reader|free_busy_reader|free_busy_writer","scope":{"type":"user","id":"<open_id>"}}`（新版用 scope 结构，旧 member_type/member_id 会报 `field scope is required`）。**用户身份需 scope `calendar:calendar` 或 `calendar:calendar.acl:create`**（当前令牌无，已加入 bootstrap-oauth 脚本待下次重授权）；**应用身份不可行**（报 191002 no calendar access_role——应用非日历 owner，个人主日历永远如此）。
+- ✅ **无权限时的同步绕行**：持有对方日历 writer 权限时，可直接在对方日历 `POST /calendars/{对方cal}/events` 建一条清晰标注的同步事件（如「【<用户> 日程同步】12-07 下午：空闲」+ description 说明自动创建可删），实现"把我的日程同步给对方可见"。
+
+- ✅ **ACL 共享打通（2026-12-07 二次实测，权限开通+重授权后）**：创建成功格式为 body `{"role":"writer","scope":{"type":"user","user_id":"<open_id>"}}`——**字段名是 `scope.user_id` 不是文档写的 `scope.id`**（用 id 会报 `The format of the scope.user_id is incorrect`；query 的 user_id_type 可选值是 `user_id/union_id/open_id`，写 `user` 会 99992402）。重复创建幂等不报错。⚠️ **ACL 列表的返回字段名是 `data.acls` 不是 `acl_list`**（文档也没写对），解析错字段会误判"共享没建成"。
+- 流程复盘：开放平台开 `calendar:calendar`（用户身份）→ 发布版本 → 重跑 bootstrap-oauth（脚本已含该 scope）→ ACL 创建即通。至此 <用户>↔<同事A> 双向日历 writer 共享已建立。
+
+## 17. 群组操作与人物别名（2026-12-07 实测）
+
+### 17.1 建群/话题群
+- 建群：`POST /im/v1/chats?uuid=<幂等id>`，body `{name, description, "chat_mode":"topic"|"group"}`——**chat_mode 字段可直接建话题群**（用户身份即可，无需额外 scope）。PATCH 无法改 chat_mode（404），建错类型只能重建。
+- 拉人：`POST /im/v1/chats/{chat_id}/members?user_id_type=open_id`，body `{"id_list":["ou_..."]}`。
+- 解散群无 API（群主需在客户端手动解散）；改名 PATCH /im/v1/chats/{id} 实测 404（scope 待查）。
+- 项目群命名惯例：`【项目群】XXX`；AI-CRM 话题群 = `<CHAT_ID_AI_CRM>`（成员：<用户>/<同事A>/<同事D>）。
+- ⚠️ 误建的普通群 `<CHAT_ID_AI_CRM_误建>`（同名【项目群】AI-CRM）待 <用户> 客户端手动解散。
+
+### 17.2 人物别名映射表 ⭐（会议纪要与日常口语 → 通讯录真人）
+- <同事A> = <同事A> <OPEN_ID_A>（公司多数项目群群主/admin）
+- <同事B> / <同事B> / <同事B> = <同事B> <OPEN_ID_B>（AI电话销售/无人直播/GEO）
+- <同事C> / <同事C> = <同事C> <OPEN_ID_C>（ERP+MES/飞书群机器人）
+- <同事D> = <同事D> <OPEN_ID_D>
+- <同事E> = <同事E> <OPEN_ID_E>（HR系统/面试/财税工具方向；2026-12-09 经 search/v1/user 唯一命中确认，且其主日历 <CALENDAR_ID_B> 共享给 <用户>）
+- <同事F> = ？（CRM/公众号/展会调研方向；全员群 9 人无此名，疑为别名或外部人员——同上待确认）
+- 其余：<同事G>（设备巡检/Infra）、<同事H>、<同事E>、<同事I>
+- 查英文别名：`GET /search/v1/user?query=<英文名>&user_id_type=open_id`（可命中英文名/昵称，唯一结果即可信）

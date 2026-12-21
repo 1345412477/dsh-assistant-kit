@@ -1,5 +1,10 @@
-# 追加到 ~/.dsh/profiles/desktop/cordis.patch.yml 的顶层列表末尾
-# （新机器：本段一次性加入；凭证 ref 先在 .credentials.yaml 的 refs 里就位）
+# 新机器：把下面整段追加到 ~/.dsh/profiles/desktop/cordis.patch.yml 顶层列表末尾
+#   cat config/mcp-manager-entry.yml >> ~/.dsh/profiles/desktop/cordis.patch.yml
+# 若该文件已有 - id: mcp-manager 段：删掉旧段再用本段（或只改它的 config.servers）
+# 1) 把 /Users/terrytang 换成你的 $HOME（sed "s|/Users/terrytang|$HOME|g" 即可）
+# 2) 三台服务器均为 toolLoading: on-demand（按需加载，用法见 MCP.md）
+# 3) 凭证引用 ${credential:REF}，值填在 ~/.dsh/.credentials.yaml 的 refs 里
+# 4) 2026-12-21 已补回白名单：docx.v1.documentBlockChildren.create + docx.v1.documentBlockDescendant.create
 - id: mcp-manager
   name: "@deepseek-ai/dsh-mcp-manager"
   config:
@@ -7,8 +12,35 @@
       feishu:
         transport: stdio
         startupTimeoutMs: 90000
-        command: npx
-        args: ["-y", "@larksuiteoapi/lark-mcp", "mcp", "--token-mode", "user_access_token", "-t", "preset.default,drive.v1.file.list,docx.v1.documentBlock.list,docx.v1.documentBlock.get,docx.v1.documentBlock.patch,docx.v1.documentBlock.batchUpdate,docx.v1.documentBlockChildren.create,docx.v1.documentBlockChildren.batchDelete,docx.v1.documentBlockDescendant.create,docx.v1.document.convert,drive.v1.file.createFolder,drive.v1.file.move,drive.v1.file.delete,drive.v1.file.copy,drive.v1.media.uploadPrepare,drive.v1.media.uploadFinish,drive.v1.media.batchGetTmpDownloadUrl,drive.v1.exportTask.create,drive.v1.exportTask.get,drive.v1.permissionMember.list,drive.v1.permissionMember.delete,drive.v1.permissionPublic.get,drive.v1.permissionPublic.patch,bitable.v1.appTableRecord.get,bitable.v1.appTableRecord.list,bitable.v1.appTableRecord.batchCreate,bitable.v1.appTableRecord.batchUpdate,bitable.v1.appTableRecord.batchDelete,bitable.v1.appTableRecord.delete,bitable.v1.appTableField.create,bitable.v1.appTableField.update,bitable.v1.appTableField.delete,bitable.v1.appTableView.list,bitable.v1.appTable.patch,bitable.v1.appTable.batchDelete,wiki.v2.space.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.list,wiki.v2.spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNode.moveDocsToWiki,im.v1.message.create,contact.v3.user.batchGetId"]
+        toolLoading: on-demand
+        command: /Users/terrytang/.dsh/bin/npx
+        args:
+          [
+            "-y",
+            "@larksuiteoapi/lark-mcp",
+            "mcp",
+            "--token-mode",
+            "user_access_token",
+            "-t",
+            "preset.default,drive.v1.file.list,docx.v1.documentBlock.list,doc\
+              x.v1.documentBlock.get,docx.v1.documentBlock.patch,docx.v1.docume\
+              ntBlock.batchUpdate,docx.v1.documentBlockChildren.batchDelete,doc\
+              x.v1.document.convert,drive.v1.file.createFolder,drive.v1.file.mo\
+              ve,drive.v1.file.delete,drive.v1.file.copy,drive.v1.media.uploadP\
+              repare,drive.v1.media.uploadFinish,drive.v1.media.batchGetTmpDown\
+              loadUrl,drive.v1.exportTask.create,drive.v1.exportTask.get,drive.\
+              v1.permissionMember.list,drive.v1.permissionMember.delete,drive.v\
+              1.permissionPublic.get,drive.v1.permissionPublic.patch,bitable.v1\
+              .appTableRecord.get,bitable.v1.appTableRecord.list,bitable.v1.app\
+              TableRecord.batchCreate,bitable.v1.appTableRecord.batchUpdate,bit\
+              able.v1.appTableRecord.batchDelete,bitable.v1.appTableRecord.dele\
+              te,bitable.v1.appTableField.create,bitable.v1.appTableField.updat\
+              e,bitable.v1.appTableField.delete,bitable.v1.appTableView.list,bi\
+              table.v1.appTable.patch,bitable.v1.appTable.batchDelete,wiki.v2.s\
+              pace.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.list,wiki.v2\
+              .spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNode.moveDocs\
+              ToWiki,im.v1.message.create,contact.v3.user.batchGetId,docx.v1.documentBlockChildren.create,docx.v1.documentBlockDescendant.create"
+          ]
         env:
           APP_ID: "${credential:FEISHU_APP_ID}"
           APP_SECRET: "${credential:FEISHU_APP_SECRET}"
@@ -16,16 +48,14 @@
       tencent-docs:
         transport: streamable-http
         url: "https://docs.qq.com/openapi/mcp"
+        toolLoading: on-demand
         headers:
           Authorization: "${credential:TENCENT_DOCS_TOKEN}"
       github:
         transport: stdio
         startupTimeoutMs: 60000
-        # Windows: "%USERPROFILE%\\.dsh\\bin\\github-mcp-server.exe" / macOS: "~/.dsh/bin/github-mcp-server"
-        command: "<github-mcp-server 可执行文件完整路径>"
-        args: ["stdio", "--toolsets", "all"]
+        command: /Users/terrytang/.dsh/bin/github-mcp-server
+        args: [ "stdio", "--toolsets", "all" ]
+        toolLoading: on-demand
         env:
           GITHUB_PERSONAL_ACCESS_TOKEN: "${credential:GITHUB_TOKEN}"
-          # 代理端口按新机器实际修改; 不走代理则删除以下两行
-          HTTPS_PROXY: "http://127.0.0.1:7897"
-          HTTP_PROXY: "http://127.0.0.1:7897"
