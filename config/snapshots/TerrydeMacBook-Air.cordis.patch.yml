@@ -21,7 +21,33 @@
 - id: llm-pi-ai
   name: "@deepseek-ai/dsh-llm-pi-ai"
   config:
-    providers: {}
+    providers:
+      ark-agent-plan:
+        displayName: 火山方舟 Agent Plan
+        apiKeyEnv: ARK_AGENT_PLAN_API_KEY
+        api: openai-completions
+        baseURL: https://ark.cn-beijing.volces.com/api/plan/v3
+        reasoning: max
+        models:
+          - id: deepseek-v4.1-flash-1214
+            name: DeepSeek-V4.1-Flash-1214
+            contextWindow: 1048576
+            maxTokens: 393216
+            input: [ text, image ]
+            reasoningEfforts:
+              "off": null
+              low: low
+              high: high
+              max: max
+            compat:
+              supportsStore: false
+              supportsDeveloperRole: false
+              supportsUsageInStreaming: true
+              supportsReasoningEffort: true
+              supportsStrictMode: false
+              maxTokensField: max_tokens
+              thinkingFormat: deepseek
+              requiresReasoningContentOnAssistantMessages: true
 - id: locale
   name: "@deepseek-ai/dsh-client-locale"
   config:
@@ -60,7 +86,8 @@
               table.v1.appTable.patch,bitable.v1.appTable.batchDelete,wiki.v2.s\
               pace.list,wiki.v2.spaceNode.create,wiki.v2.spaceNode.list,wiki.v2\
               .spaceNode.move,wiki.v2.spaceNode.copy,wiki.v2.spaceNode.moveDocs\
-              ToWiki,im.v1.message.create,contact.v3.user.batchGetId,docx.v1.documentBlockChildren.create,docx.v1.documentBlockDescendant.create"
+              ToWiki,im.v1.message.create,contact.v3.user.batchGetId,docx.v1.do\
+              cumentBlockChildren.create,docx.v1.documentBlockDescendant.create"
           ]
         env:
           APP_ID: "${credential:FEISHU_APP_ID}"
@@ -87,8 +114,8 @@
 - id: agent-default-model
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
-    provider: deepseek-account
-    model: deepseek-flash
+    provider: ark-agent-plan
+    model: deepseek-v4.1-flash-1214
     reasoningEffort: max
 - id: permission
   name: "@deepseek-ai/dsh-permission-presets"
