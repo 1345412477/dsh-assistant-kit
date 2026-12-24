@@ -116,6 +116,7 @@
   config:
     provider: deepseek-account
     model: deepseek-flash
+    reasoningEffort: max
 - id: permission
   name: "@deepseek-ai/dsh-permission-presets"
   config:
